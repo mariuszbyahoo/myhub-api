@@ -1,0 +1,14 @@
+{
+  "name": "myhub-backend-e2e",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local auth/access E2E harness (Playwright) for MyHub.VideoHosting.",
+  "scripts": {
+    "step1": "node step1-auth-e2e.mjs",
+    "step8": "node step8-entitlement-e2e.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.48.0"
+  }
+}

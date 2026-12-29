@@ -1,0 +1,17 @@
+@model FactsRowSection
+<section class="mk-section mk-facts">
+    <div class="mk-wrap">
+        <ul>
+            @foreach (var fact in Model.Items)
+            {
+                <li>
+                    @if (!string.IsNullOrWhiteSpace(fact.Label))
+                    {
+                        <span class="mk-fact-label">@fact.Label</span>
+                    }
+                    <strong>@fact.Text</strong>
+                </li>
+            }
+        </ul>
+    </div>
+</section>

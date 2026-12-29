@@ -1,0 +1,8 @@
+- name: Guides
+  href: guides/
+- name: API (C#)
+  href: api/
+- name: Frontend (TypeDoc)
+  href: guides/frontend.md
+- name: REST (OpenAPI)
+  href: rest/index.html

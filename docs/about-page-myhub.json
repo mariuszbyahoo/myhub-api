@@ -1,0 +1,103 @@
+{
+  "slug": "about",
+  "title": "About",
+  "metaDescription": "A live MyHub site: browse the library, see how the page was built, and get a platform of your own.",
+  "sections": [
+    {
+      "type": "columns",
+      "ratio": "3:2",
+      "gap": "large",
+      "verticalAlign": "center",
+      "mobile": "stack",
+      "columns": [
+        {
+          "blocks": [
+            {
+              "type": "hero",
+              "eyebrow": "Live showcase",
+              "heading": "This is a live MyHub site.",
+              "subheading": "A real instance, running on its owner's server, domain and Stripe. Look around.",
+              "cta": {
+                "label": "Browse the library",
+                "mode": "ExternalUrl",
+                "target": "/library"
+              },
+              "secondaryCta": {
+                "label": "Watch the tour",
+                "mode": "ScrollToSection",
+                "sectionAnchor": "tour"
+              },
+              "appearance": {
+                "align": "left"
+              }
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "libraryPreview",
+              "heading": "Library",
+              "count": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "featureGrid",
+      "heading": "Three things to do here",
+      "items": [
+        {
+          "badge": "1",
+          "title": "Watch",
+          "body": "Free films play straight away. Paid ones show the paywall your members would see.",
+          "note": "Test mode, nothing is charged. Pay with card 4242 4242 4242 4242, any future expiry date, any CVC and any name.",
+          "link": {
+            "url": "/library",
+            "label": "Open the library"
+          }
+        },
+        {
+          "badge": "2",
+          "title": "Talk to the builder",
+          "body": "30 minutes with the engineer who built this. Bring your channel and your questions.",
+          "link": {
+            "url": "https://calendly.com/mariuszbudzisz94/30min",
+            "label": "Book a call"
+          }
+        },
+        {
+          "badge": "3",
+          "title": "Pages",
+          "body": "This page was built in the admin panel, from ready blocks, with no code."
+        }
+      ]
+    },
+    {
+      "type": "videoShowcase",
+      "anchorId": "tour",
+      "heading": "See it in action",
+      "filmIds": []
+    },
+    {
+      "type": "richText",
+      "body": "The member's side: sign up, subscribe, play.",
+      "appearance": {
+        "padding": "compact"
+      }
+    },
+    {
+      "type": "ctaBanner",
+      "variant": "card",
+      "layout": "inline",
+      "heading": "Want one for your own audience?",
+      "subheading": "Your domain, your Stripe, your server. One flat price, no cut of your sales.",
+      "cta": {
+        "label": "Get your own platform",
+        "mode": "ExternalUrl",
+        "target": "https://promo.myhub.com.pl"
+      }
+    }
+  ]
+}

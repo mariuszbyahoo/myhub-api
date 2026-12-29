@@ -1,0 +1,99 @@
+@using System.Linq
+@model InquiryFormSection
+@inject ICtaLinkResolver Links
+@{
+    var texts = (PageTexts)ViewData["Texts"]!;
+    var all = ViewData["Inquiry"] as InquiryFormState;
+    var state = all != null && all.SectionId == Model.AnchorId ? all : null;
+    var slug = ViewData["Slug"] as string ?? string.Empty;
+    var action = $"{(ViewData["ApiUrl"] as string ?? string.Empty).TrimEnd('/')}/pages/{Uri.EscapeDataString(slug)}/inquiries#{Model.AnchorId}";
+    string Error(string field) => state != null && state.Errors.TryGetValue(field, out var code) ? texts.Errors.GetValueOrDefault(code, code) : "";
+}
+<section class="mk-section mk-inquiry">
+    <div class="mk-wrap">
+        @if (!string.IsNullOrWhiteSpace(Model.Heading))
+        {
+            <h2>@Model.Heading</h2>
+        }
+        @if (state?.Sent != true)
+        {
+            @PageHtml.Prose(Model.Intro, Links)
+        }
+        @if (Model.Mode == InquiryMode.External)
+        {
+            if (LinkRules.IsHttpUrl(Model.ExternalUrl))
+            {
+                <p>@PageHtml.Anchor(new CtaLink(Model.ExternalUrl!, true), Model.ButtonLabel ?? "", "mk-btn")</p>
+            }
+        }
+        else if (state?.Sent == true)
+        {
+            <p class="mk-form-ok" role="status">@Model.SuccessText</p>
+        }
+        else
+        {
+            <form class="mk-form" method="post" action="@action">
+                <input type="hidden" name="sectionId" value="@Model.AnchorId" />
+                <input class="mk-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+                @if (state != null)
+                {
+                    <p class="mk-form-error" role="alert">@texts.FormInvalid</p>
+                }
+                @foreach (var field in InquiryRules.Fields(Model).Where(f => f.Config.Enabled))
+                {
+                    var id = $"{Model.AnchorId}-{field.Name}";
+                    var error = Error(field.Name);
+                    var value = state == null ? null : field.Read(state.Values);
+                    var invalid = error.Length > 0 ? "true" : null;
+                    var described = error.Length > 0 ? id + "-error" : null;
+                    <div class="mk-field mk-field-@field.Name.ToLowerInvariant()">
+                        <label for="@id">
+                            @field.Config.Label
+                            @if (field.Required)
+                            {
+                                <span aria-hidden="true">*</span>
+                            }
+                        </label>
+                        @if (InquiryRules.IsSelect(field.Name))
+                        {
+                            <select id="@id" name="@field.Name" aria-invalid="@invalid" aria-describedby="@described">
+                                <option value="">@texts.Choose</option>
+                                @foreach (var option in field.Config.Options ?? new())
+                                {
+                                    <option value="@option" selected="@(option == value)">@option</option>
+                                }
+                            </select>
+                        }
+                        else if (field.Name == "message")
+                        {
+                            <textarea id="@id" name="@field.Name" rows="5" maxlength="@field.MaxLength" aria-invalid="@invalid" aria-describedby="@described">@value</textarea>
+                        }
+                        else if (field.Name == "peopleCount")
+                        {
+                            <input id="@id" name="@field.Name" type="number" min="@InquiryRules.MinPeople" max="@InquiryRules.MaxPeople" value="@value" aria-invalid="@invalid" aria-describedby="@described" />
+                        }
+                        else
+                        {
+                            <input id="@id" name="@field.Name" type="@(field.Name == "email" ? "email" : field.Name == "phone" ? "tel" : "text")" maxlength="@field.MaxLength" value="@value" required="@field.Required" aria-invalid="@invalid" aria-describedby="@described" />
+                        }
+                        @if (error.Length > 0)
+                        {
+                            <p class="mk-field-error" id="@described">@error</p>
+                        }
+                    </div>
+                }
+                <div class="mk-field mk-field-consent">
+                    <label>
+                        <input type="checkbox" name="consent" value="true" required checked="@(state?.Values.Consent == "true")" />
+                        <span>@Model.ConsentText <span aria-hidden="true">*</span></span>
+                    </label>
+                    @if (Error("consent").Length > 0)
+                    {
+                        <p class="mk-field-error">@Error("consent")</p>
+                    }
+                </div>
+                <button class="mk-btn" type="submit">@Model.SubmitLabel</button>
+            </form>
+        }
+    </div>
+</section>

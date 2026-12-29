@@ -1,0 +1,6 @@
+- name: Getting started
+  href: getting-started.md
+- name: Frontend reference (placeholder)
+  href: frontend.md
+- name: REST reference (placeholder)
+  href: rest.md

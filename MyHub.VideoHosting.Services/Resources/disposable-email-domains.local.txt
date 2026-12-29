@@ -1,0 +1,16 @@
+# Local additions to the vendored upstream disposable-email domain blocklist.
+#
+# Kept in a SEPARATE file on purpose: refreshing the upstream snapshot is then a clean overwrite of
+# disposable-email-domains.txt, with no risk of silently dropping the entries below.
+#
+# Only add a domain here when it is a genuine disposable/temporary inbox provider that upstream does
+# not yet carry. Prefer also opening a PR against
+# https://github.com/disposable-email-domains/disposable-email-domains so the entry can be removed
+# from this file on a later refresh.
+#
+# Same format as the upstream file: one registrable domain per line, lowercase. Blank lines and '#'
+# lines are ignored. Subdomains do not need listing - matching walks parent domains.
+
+# Polish temporary-inbox service. Named in KAN-90 as one of the providers seen on real
+# registrations; not present in the upstream list as of the 2026-09-16 snapshot.
+niepodam.pl

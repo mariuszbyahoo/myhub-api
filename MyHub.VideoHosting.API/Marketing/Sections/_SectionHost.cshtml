@@ -1,0 +1,92 @@
+@using MyHub.VideoHosting.DTOs.Sections
+@model Section
+@*
+    Dispatch a section to its typed partial by discriminator (the concrete CLR type). Adding a section
+    type = a new derived class + a case here + a partial. Unknown types render nothing (forward-
+    compatible: an old renderer skips a block type it doesn't know).
+    Every section sits in one wrapper div: its anchor id ("#zapis" works whatever the section draws) and its style
+    options (background, padding, alignment, width) are classes on it. The client's SectionRenderer does the same.
+*@
+<div class="@PageHtml.BlockClasses(Model)" id="@Model.AnchorId">
+@switch (Model)
+{
+    case HeroSection hero:
+        @await Html.PartialAsync("~/Marketing/Sections/_Hero.cshtml", hero)
+        break;
+    case RichTextSection richText:
+        @await Html.PartialAsync("~/Marketing/Sections/_RichText.cshtml", richText)
+        break;
+    case CtaBannerSection ctaBanner:
+        @await Html.PartialAsync("~/Marketing/Sections/_CtaBanner.cshtml", ctaBanner)
+        break;
+    case FeatureGridSection featureGrid:
+        @await Html.PartialAsync("~/Marketing/Sections/_FeatureGrid.cshtml", featureGrid)
+        break;
+    case PricingSection pricing:
+        @await Html.PartialAsync("~/Marketing/Sections/_Pricing.cshtml", pricing)
+        break;
+    case TestimonialsSection testimonials:
+        @await Html.PartialAsync("~/Marketing/Sections/_Testimonials.cshtml", testimonials)
+        break;
+    case FaqSection faq:
+        @await Html.PartialAsync("~/Marketing/Sections/_Faq.cshtml", faq)
+        break;
+    case FooterSection footer:
+        @await Html.PartialAsync("~/Marketing/Sections/_Footer.cshtml", footer)
+        break;
+    case LogoStripSection logoStrip:
+        @await Html.PartialAsync("~/Marketing/Sections/_LogoStrip.cshtml", logoStrip)
+        break;
+    case GallerySection gallery:
+        @await Html.PartialAsync("~/Marketing/Sections/_Gallery.cshtml", gallery)
+        break;
+    case VideoShowcaseSection videoShowcase:
+        @await Html.PartialAsync("~/Marketing/Sections/_VideoShowcase.cshtml", videoShowcase)
+        break;
+    case EmbedSection embed:
+        @await Html.PartialAsync("~/Marketing/Sections/_Embed.cshtml", embed)
+        break;
+    case TilesSection tiles:
+        @await Html.PartialAsync("~/Marketing/Sections/_Tiles.cshtml", tiles)
+        break;
+    case SeparatorSection separator:
+        @await Html.PartialAsync("~/Marketing/Sections/_Separator.cshtml", separator)
+        break;
+    case CalloutSection callout:
+        @await Html.PartialAsync("~/Marketing/Sections/_Callout.cshtml", callout)
+        break;
+    case CourseOfferSection courseOffer:
+        @await Html.PartialAsync("~/Marketing/Sections/_CourseOffer.cshtml", courseOffer)
+        break;
+    case InstructorSection instructor:
+        @await Html.PartialAsync("~/Marketing/Sections/_Instructor.cshtml", instructor)
+        break;
+    case CurriculumSection curriculum:
+        @await Html.PartialAsync("~/Marketing/Sections/_Curriculum.cshtml", curriculum)
+        break;
+    case FactsRowSection factsRow:
+        @await Html.PartialAsync("~/Marketing/Sections/_FactsRow.cshtml", factsRow)
+        break;
+    case CardGridSection cardGrid:
+        @await Html.PartialAsync("~/Marketing/Sections/_CardGrid.cshtml", cardGrid)
+        break;
+    case PriceTiersSection priceTiers:
+        @await Html.PartialAsync("~/Marketing/Sections/_PriceTiers.cshtml", priceTiers)
+        break;
+    case SectionBandSection sectionBand:
+        @await Html.PartialAsync("~/Marketing/Sections/_SectionBand.cshtml", sectionBand)
+        break;
+    case InquiryFormSection inquiryForm:
+        @await Html.PartialAsync("~/Marketing/Sections/_InquiryForm.cshtml", inquiryForm)
+        break;
+    case ColumnsSection columns:
+        @await Html.PartialAsync("~/Marketing/Sections/_Columns.cshtml", columns)
+        break;
+    case LibraryPreviewSection libraryPreview:
+        @await Html.PartialAsync("~/Marketing/Sections/_LibraryPreview.cshtml", libraryPreview)
+        break;
+    case ImageSection image:
+        @await Html.PartialAsync("~/Marketing/Sections/_Image.cshtml", image)
+        break;
+}
+</div>

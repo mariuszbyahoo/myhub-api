@@ -1,0 +1,26 @@
+@model CardGridSection
+<section class="mk-section mk-cards">
+    <div class="mk-wrap">
+        <div class="mk-card-grid" style="--mk-columns: @Math.Clamp(Model.Columns, 1, 3)">
+            @foreach (var card in Model.Cards)
+            {
+                <div class="mk-card">
+                    <h3>@card.Heading</h3>
+                    @if (card.Items.Count > 0)
+                    {
+                        <ul>
+                            @foreach (var item in card.Items)
+                            {
+                                <li>@item</li>
+                            }
+                        </ul>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(card.Note))
+                    {
+                        <p class="mk-card-note">@card.Note</p>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</section>

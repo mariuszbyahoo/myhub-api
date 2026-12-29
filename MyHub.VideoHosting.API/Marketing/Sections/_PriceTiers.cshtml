@@ -1,0 +1,29 @@
+@model PriceTiersSection
+@{
+    var texts = (PageTexts)ViewData["Texts"]!;
+}
+<section class="mk-section mk-price-tiers">
+    <div class="mk-wrap">
+        @if (!string.IsNullOrWhiteSpace(Model.Heading))
+        {
+            <h2>@Model.Heading</h2>
+        }
+        <ul>
+            @foreach (var tier in Model.Tiers)
+            {
+                <li>
+                    <span class="mk-ptier-label">@tier.Label</span>
+                    @if (tier.MinPeople is { } people)
+                    {
+                        <span class="mk-ptier-min">@texts.MinPeople.Replace("{n}", people.ToString())</span>
+                    }
+                    <span class="mk-ptier-price"><strong>@PriceFormat.Format(tier.Price ?? 0, tier.Currency)</strong> @tier.Suffix</span>
+                </li>
+            }
+        </ul>
+        @if (!string.IsNullOrWhiteSpace(Model.Note))
+        {
+            <p class="mk-ptier-note">@Model.Note</p>
+        }
+    </div>
+</section>

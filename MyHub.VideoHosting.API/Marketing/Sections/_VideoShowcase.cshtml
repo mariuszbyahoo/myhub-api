@@ -1,0 +1,45 @@
+@using System.Linq
+@using System.Text.Json
+@using MyHub.VideoHosting.API.Marketing
+@using MyHub.VideoHosting.Contracts.Services
+@using MyHub.VideoHosting.Infrastructure.Storage
+@using Microsoft.Extensions.Configuration
+@model VideoShowcaseSection
+@inject IAboutPromoService Promo
+@inject R2Options R2
+@inject IConfiguration Config
+@*
+    L3d inline hls.js island. FilmIds are resolved to { id, title, posterUrl } against the promo-marked 2D
+    pool (VR / non-eligible ids are skipped). data-props carries ONLY long-lived, non-secret data — NO
+    playback token, NO time-limited URL (the /showcase HTML is OutputCached + CF-edge-cached). The island
+    fetches the playback descriptor client-side at play time from {data-playback-base}/Playback/{id}.
+    Exactly one island <script> per page (deduped via Context.Items).
+*@
+@{
+    var pool = await Promo.ListPromoFilmsAsync();
+    var byId = pool.ToDictionary(f => f.Id);
+    var items = Model.FilmIds
+        .Where(id => byId.ContainsKey(id))
+        .Select(id => byId[id])
+        .Select(f => new { id = f.Id, title = f.Title, posterUrl = ShowcasePoster.Url(R2.PublicBaseUrl, f.ThumbnailName) })
+        .ToList();
+    var propsJson = JsonSerializer.Serialize(new { heading = Model.Heading, items },
+        new JsonSerializerOptions(JsonSerializerDefaults.Web));
+    var apiBase = (Config["ApiUrl"] ?? string.Empty).TrimEnd('/');
+    var scriptAlreadyEmitted = Context.Items.ContainsKey("island:video-showcase");
+    Context.Items["island:video-showcase"] = true;
+}
+<section class="mk-section mk-video-showcase">
+    <div class="mk-wrap">
+        @if (!string.IsNullOrWhiteSpace(Model.Heading))
+        {
+            <h2>@Model.Heading</h2>
+        }
+        <div data-island="video-showcase" data-props="@propsJson" data-playback-base="@apiBase"></div>
+        <noscript><p class="mk-muted">Enable JavaScript to watch the showcase.</p></noscript>
+    </div>
+</section>
+@if (!scriptAlreadyEmitted)
+{
+    <script src="/islands/video-showcase.js" defer></script>
+}

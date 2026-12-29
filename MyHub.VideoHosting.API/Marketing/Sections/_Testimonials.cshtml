@@ -1,0 +1,28 @@
+@model TestimonialsSection
+<section class="mk-section mk-testimonials">
+    <div class="mk-wrap">
+        @if (!string.IsNullOrWhiteSpace(Model.Heading))
+        {
+            <h2>@Model.Heading</h2>
+        }
+        <div class="mk-quotes">
+            @foreach (var item in Model.Items)
+            {
+                <figure class="mk-quote">
+                    <blockquote>@item.Quote</blockquote>
+                    <figcaption>
+                        <span class="mk-quote-author">@item.Author</span>
+                        @if (!string.IsNullOrWhiteSpace(item.Role))
+                        {
+                            <span class="mk-quote-role">@item.Role</span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(item.Meta))
+                        {
+                            <span class="mk-quote-role">@item.Meta</span>
+                        }
+                    </figcaption>
+                </figure>
+            }
+        </div>
+    </div>
+</section>

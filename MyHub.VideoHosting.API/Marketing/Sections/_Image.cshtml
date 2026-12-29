@@ -1,0 +1,19 @@
+@model ImageSection
+@inject ICtaLinkResolver Links
+@{
+    var src = LinkRules.IsCssImage(Model.ImageUrl) ? Links.Image(Model.ImageUrl) : null;
+}
+@if (src != null)
+{
+    <section class="mk-section mk-image">
+        <div class="mk-wrap">
+            <figure class="mk-figure">
+                <img src="@src" alt="@Model.Alt" loading="lazy" />
+                @if (!string.IsNullOrWhiteSpace(Model.Caption))
+                {
+                    <figcaption>@Model.Caption</figcaption>
+                }
+            </figure>
+        </div>
+    </section>
+}

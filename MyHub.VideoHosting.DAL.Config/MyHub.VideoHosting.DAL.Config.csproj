@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Docs: emit XML doc comments for the DocFX C# API reference (see docs/). CS1591 (missing XML comment) suppressed to avoid warning noise / keep any warnings-as-errors build green. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Hangfire" />
+    <PackageReference Include="Hangfire.AspNetCore" />
+    <PackageReference Include="Hangfire.PostgreSql" />
+    <!-- Pin patched version (KAN-216): Hangfire.Core drags in the vulnerable Newtonsoft.Json 11.0.1
+         (GHSA-5crp-9r3c-p9vr) transitively. -->
+    <PackageReference Include="Newtonsoft.Json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MyHub.VideoHosting.DAL\MyHub.VideoHosting.DAL.csproj" />
+  </ItemGroup>
+
+</Project>

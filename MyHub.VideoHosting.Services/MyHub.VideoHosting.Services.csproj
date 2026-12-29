@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Docs: emit XML doc comments for the DocFX C# API reference (see docs/). CS1591 (missing XML comment) suppressed to avoid warning noise / keep any warnings-as-errors build green. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Data Protection abstractions (IDataProtectionProvider) for the encrypted per-instance secret
+         store. Taken from the shared framework rather than a NuGet package: since ASP.NET Core 3.0 the
+         abstractions ship IN Microsoft.AspNetCore.App, so a package reference would either duplicate or
+         downgrade the assembly already loaded by the host. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="MyHub.VideoHosting.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ClosedXML" />
+    <PackageReference Include="Hangfire" />
+    <!-- Was previously pulled in transitively via Microsoft.Data.SqlClient (EF SqlServer);
+         referenced explicitly now that the SqlServer provider is removed. -->
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" />
+    <!-- Pin patched version: Microsoft.IdentityModel.Tokens drags in the vulnerable Microsoft.Bcl.Cryptography
+         10.0.2 (GHSA-jhxf-6qff-p2jg) transitively. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
+    <!-- Pin patched version: ClosedXML drags in the vulnerable System.IO.Packaging 6.0.0
+         (GHSA-f32c-w444-8ppv, GHSA-qj66-m88j-hmgj) transitively. -->
+    <PackageReference Include="System.IO.Packaging" />
+    <!-- Pin patched version (KAN-216): Hangfire.Core drags in the vulnerable Newtonsoft.Json 11.0.1
+         (GHSA-5crp-9r3c-p9vr) transitively. -->
+    <PackageReference Include="Newtonsoft.Json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Disposable-email blocklist (KAN-90). Embedded rather than copied to the output directory so the
+         lookup works from any content root - the API host, `dotnet run`, and the test hosts alike - and so
+         a packaging mistake can never leave the DLL next to a missing file. Explicit LogicalName because
+         the class names these resources as string constants. -->
+    <EmbeddedResource Include="Resources\disposable-email-domains.txt"
+                      LogicalName="MyHub.VideoHosting.Services.Resources.disposable-email-domains.txt" />
+    <EmbeddedResource Include="Resources\disposable-email-domains.local.txt"
+                      LogicalName="MyHub.VideoHosting.Services.Resources.disposable-email-domains.local.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MyHub.VideoHosting.Contracts\MyHub.VideoHosting.Contracts.csproj" />
+    <ProjectReference Include="..\MyHub.VideoHosting.DAL\MyHub.VideoHosting.DAL.csproj" />
+    <ProjectReference Include="..\MyHub.VideoHosting.Domain\MyHub.VideoHosting.Domain.csproj" />
+    <ProjectReference Include="..\MyHub.VideoHosting.DTOs\MyHub.VideoHosting.DTOs.csproj" />
+  </ItemGroup>
+
+</Project>

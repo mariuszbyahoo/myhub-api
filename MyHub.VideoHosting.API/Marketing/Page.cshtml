@@ -1,0 +1,13 @@
+@model PublishedPage
+@{
+    Layout = "~/Marketing/_MarketingLayout.cshtml";
+    // The page's own theme lives on this element and nowhere else, so the header and footer keep the instance's.
+    var theme = PageHtml.ThemeStyle(Model.Theme);
+    var css = "mk-page" + (theme != null ? " mk-themed" : "") + (Model.Layout == PageLayout.Landing ? " mk-landing" : "");
+}
+<div class="@css" style="@theme">
+@foreach (var section in Model.Sections)
+{
+    @await Html.PartialAsync("~/Marketing/Sections/_SectionHost.cshtml", section)
+}
+</div>

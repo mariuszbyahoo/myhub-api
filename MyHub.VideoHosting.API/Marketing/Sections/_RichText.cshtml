@@ -1,0 +1,11 @@
+@model RichTextSection
+@inject ICtaLinkResolver Links
+<section class="mk-section mk-richtext">
+    <div class="mk-wrap">
+        @if (!string.IsNullOrWhiteSpace(Model.Heading))
+        {
+            <h2>@Model.Heading</h2>
+        }
+        @PageHtml.Prose(Model.Body, Links)
+    </div>
+</section>

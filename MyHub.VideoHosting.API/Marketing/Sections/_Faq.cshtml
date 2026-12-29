@@ -1,0 +1,18 @@
+@model FaqSection
+<section class="mk-section mk-faq">
+    <div class="mk-wrap">
+        @if (!string.IsNullOrWhiteSpace(Model.Heading))
+        {
+            <h2>@Model.Heading</h2>
+        }
+        <div class="mk-faq-list">
+            @foreach (var item in Model.Items)
+            {
+                <details class="mk-faq-item">
+                    <summary>@item.Question</summary>
+                    <div class="mk-faq-answer"><p>@item.Answer</p></div>
+                </details>
+            }
+        </div>
+    </div>
+</section>

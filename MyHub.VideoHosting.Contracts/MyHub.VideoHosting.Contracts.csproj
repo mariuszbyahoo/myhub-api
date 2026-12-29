@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Docs: emit XML doc comments for the DocFX C# API reference (see docs/). CS1591 (missing XML comment) suppressed to avoid warning noise / keep any warnings-as-errors build green. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Identity (UserManager/SignInManager/IdentityUser), authentication and configuration
+         abstractions come from the shared framework (KAN-191 replaced the legacy 2.2.0 / 7.x packages).
+         This also retires the old System.Security.Cryptography.Xml pin: the legacy Identity 2.2.0
+         package that dragged in the vulnerable 4.5.0 is gone, and with the framework reference the
+         assembly is served (and patched) by the ASP.NET Core runtime, so NuGet prunes the package. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MyHub.VideoHosting.DTOs\MyHub.VideoHosting.DTOs.csproj" />
+  </ItemGroup>
+
+</Project>

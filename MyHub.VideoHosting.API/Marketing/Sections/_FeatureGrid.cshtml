@@ -1,0 +1,29 @@
+@model FeatureGridSection
+@inject ICtaLinkResolver Links
+<section class="mk-section mk-features">
+    <div class="mk-wrap">
+        @if (!string.IsNullOrWhiteSpace(Model.Heading))
+        {
+            <h2>@Model.Heading</h2>
+        }
+        <div class="mk-feature-grid">
+            @foreach (var item in Model.Items)
+            {
+                var link = item.Link != null && !string.IsNullOrWhiteSpace(item.Link.Label) ? Links.Link(item.Link.Url) : null;
+                if (link != null)
+                {
+                    <a class="mk-ui mk-feature mk-feature-link" href="@link.Href" target="@(link.IsExternal ? "_blank" : null)" rel="@(link.IsExternal ? "noopener noreferrer" : null)">
+                        @await Html.PartialAsync("~/Marketing/Sections/_FeatureBody.cshtml", item)
+                        <span class="mk-feature-cta">@item.Link!.Label <span aria-hidden="true">→</span></span>
+                    </a>
+                }
+                else
+                {
+                    <div class="mk-feature">
+                        @await Html.PartialAsync("~/Marketing/Sections/_FeatureBody.cshtml", item)
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</section>

@@ -1,0 +1,37 @@
+@model PricingSection
+<section class="mk-section mk-pricing">
+    <div class="mk-wrap">
+        @if (!string.IsNullOrWhiteSpace(Model.Heading))
+        {
+            <h2>@Model.Heading</h2>
+        }
+        <div class="mk-tiers">
+            @foreach (var tier in Model.Tiers)
+            {
+                <div class="mk-tier">
+                    <h3>@tier.Name</h3>
+                    <div class="mk-price">
+                        @tier.Price
+                        @if (!string.IsNullOrWhiteSpace(tier.Period))
+                        {
+                            <span class="mk-period">/ @tier.Period</span>
+                        }
+                    </div>
+                    @if (tier.Features.Count > 0)
+                    {
+                        <ul class="mk-tier-features">
+                            @foreach (var feature in tier.Features)
+                            {
+                                <li>@feature</li>
+                            }
+                        </ul>
+                    }
+                    @if (tier.Cta != null)
+                    {
+                        @await Html.PartialAsync("~/Marketing/Sections/_CtaButton.cshtml", tier.Cta)
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</section>

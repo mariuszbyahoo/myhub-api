@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Coverage settings for the MyHub backend solution. Used by the PR checks and by the
+  coverage commands in docs/testing.md.
+
+  Excluded from coverage, and nothing else (docs/testing.md, "Coverage exclusions"):
+    EF Core migrations and the model snapshot
+      [*]*.Migrations.*, [*]*AppDbContextModelSnapshot, **/Migrations/**/*.cs
+    Generated code
+      [*]AspNetCoreGeneratedDocument.*   classes the Razor SDK generates from .cshtml views
+      **/*.Designer.cs, **/obj/**        designer and build-generated sources
+      [GeneratedCode]                    anything the compiler or a generator marks as generated
+      auto-property accessors            compiler-generated (SkipAutoProps)
+
+  Everything else counts, DTOs and Program included.
+
+  The gate: test-coverage-thresholds.json and scripts/coverage-gate.mjs. The threshold in that file
+  is raised after each test backfill batch and is never lowered.
+-->
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat Code Coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+          <Exclude>[*]*.Migrations.*,[*]*AppDbContextModelSnapshot,[*]AspNetCoreGeneratedDocument.*</Exclude>
+          <ExcludeByFile>**/Migrations/**/*.cs,**/*.Designer.cs,**/obj/**</ExcludeByFile>
+          <!-- Do NOT exclude CompilerGeneratedAttribute: async methods compile to [CompilerGenerated]
+               state machines, so excluding it would drop every async body from coverage. -->
+          <ExcludeByAttribute>GeneratedCodeAttribute,ExcludeFromCodeCoverageAttribute</ExcludeByAttribute>
+          <SkipAutoProps>true</SkipAutoProps>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

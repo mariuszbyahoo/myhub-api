@@ -1,0 +1,289 @@
+# ── MyHub — deploy-per-customer stack (one tenant per VPS) ─────────────
+# Reconciled stack: Postgres + RabbitMQ + API (Hangfire in-proc) + StripeEvents Mailbox
+# + ClientApp (nginx), fronted by Traefik (TLS via Let's Encrypt). Storage/CDN (Cloudflare
+# R2 + media-delivery Worker) is EXTERNAL.
+#
+# api / mailbox / clientapp are pre-built by GitHub Actions (.github/workflows/deploy.yml on
+# push to sfw-mvp) and published to GHCR; the VPS just pulls them. IMAGE_TAG pins an immutable
+# tag (the commit SHA) for reproducible deploys + easy rollback, defaulting to the moving
+# sfw-mvp tag. Run:  cd CreativeCookies.VideoHosting/deploy && docker compose --env-file .env pull && docker compose --env-file .env up -d
+services:
+
+  traefik:
+    # File provider (not the Docker-socket provider): Traefik's Docker client pins API 1.24,
+    # which Docker Engine >= 29 rejects (min API 1.44). The routers/services are rendered from
+    # .env into ./traefik-dynamic by render-traefik-config.sh (run before `up`).
+    image: traefik:v3.5
+    restart: unless-stopped
+    command:
+      - "--providers.file.directory=/dynamic"
+      - "--providers.file.watch=true"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
+      - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
+      - "--certificatesresolvers.letsencrypt.acme.email=${ACME_EMAIL}"
+      - "--certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json"
+      # DNS-01 (was TLS-ALPN-01 / acme.tlschallenge until KAN-50). TLS-ALPN-01 required Let's
+      # Encrypt to open a :443 connection TO THE ORIGIN, so it only worked while the hostname
+      # resolved straight to this VPS — which made putting any host behind the Cloudflare proxy
+      # a silent certificate-renewal failure. DNS-01 is answered by writing a TXT record via the
+      # Cloudflare API, so the origin never has to be reachable from Let's Encrypt and the proxy
+      # is free to sit in front of any of these hosts.
+      #
+      # Resolver NAME deliberately unchanged (`letsencrypt`) — every router in
+      # render-traefik-config.sh and staging/render-traefik-prospect.sh references it by name.
+      # Same resolver, same acme.json, different challenge method: existing certificates keep
+      # serving and nothing is re-issued until Traefik's normal 30-days-out renewal.
+      - "--certificatesresolvers.letsencrypt.acme.dnschallenge=true"
+      - "--certificatesresolvers.letsencrypt.acme.dnschallenge.provider=cloudflare"
+      # Ask Cloudflare's own public resolvers whether the TXT record has propagated, instead of
+      # the container's resolver (Docker's embedded DNS, which caches and would stall the check).
+      - "--certificatesresolvers.letsencrypt.acme.dnschallenge.resolvers=1.1.1.1:53,1.0.0.1:53"
+    environment:
+      # Cloudflare API token for the DNS-01 challenge. Read by lego (Traefik's ACME client).
+      # Needs Zone:DNS:Edit AND Zone:Zone:Read on the myhub.com.pl zone — lego resolves the zone
+      # id before it writes the TXT record, and with only CF_DNS_API_TOKEN set it uses this one
+      # token for both calls. Cloudflare's "Edit zone DNS" template grants exactly that pair.
+      # If it is unset or wrongly scoped, ISSUANCE fails but existing certificates keep serving
+      # (see RUNBOOK "TLS certificates" for how to tell those two states apart).
+      CF_DNS_API_TOKEN: ${CF_DNS_API_TOKEN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./traefik-dynamic:/dynamic:ro
+      - traefik_letsencrypt:/letsencrypt
+    networks:
+      - edge
+
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-CreativeCookies}
+      POSTGRES_USER: ${DB_USER:-ccadmin}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      # Read ONLY by ./initdb/10-umami.sh on the FIRST init of a fresh volume, to create the
+      # dedicated `umami` role. On an already-initialised instance initdb never re-runs, so run
+      # the one-time SQL in RUNBOOK.md "Umami DB bootstrap" instead.
+      UMAMI_DB_PASSWORD: ${UMAMI_DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Auto-provision the umami role + database on a fresh instance (KAN-78). No-op once the
+      # Postgres data directory already exists.
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-ccadmin} -d ${DB_NAME:-CreativeCookies}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - backend
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-myhub}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - backend
+
+  api:
+    image: ghcr.io/OWNER/myhub-api:${IMAGE_TAG:-sfw-mvp}
+    restart: unless-stopped
+    depends_on: [db, rabbitmq]
+    stop_grace_period: 2h   # let in-flight transcodes finish on redeploy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      # Host header allow-list; any other host gets 400. CLIENT_HOST: Traefik routes /showcase and /m/* here unchanged.
+      # api: the clientapp nginx fetches the entry notice from http://api:8080. localhost: docker exec, SSH tunnels.
+      AllowedHosts: "${API_HOST:?API_HOST is required};${CLIENT_HOST:?CLIENT_HOST is required};api;localhost;127.0.0.1"
+      # KAN-183: peers allowed to set X-Forwarded-For/-Proto (comma-separated). Blank = RFC1918 default,
+      # which covers the Docker network Traefik sits on. Narrow to the edge network CIDR if you want.
+      ForwardedHeaders__KnownNetworks: ${FORWARDED_KNOWN_NETWORKS:-}
+      ForwardedHeaders__KnownProxies: ${FORWARDED_KNOWN_PROXIES:-}
+      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=${DB_NAME:-CreativeCookies};Username=${DB_USER:-ccadmin};Password=${DB_PASSWORD}"
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Username: ${RABBITMQ_USER:-myhub}
+      RabbitMQ__Password: ${RABBITMQ_PASSWORD}
+      # Auth / IdP
+      ApiUrl: ${API_URL}
+      ClientUrl: ${CLIENT_URL}
+      ClientId: ${CLIENT_ID}
+      JWTSecretKey: ${JWT_SECRET_KEY}
+      AdminEmail: ${ADMIN_EMAIL}
+      # Per-instance admin seed password. REQUIRED here: ASPNETCORE_ENVIRONMENT=Production, and the API
+      # now refuses to start unless this is set, differs from the published default and is >= 12 chars.
+      # Only used when the admin row does not exist yet (seeding is create-if-missing) — changing it on
+      # an already-seeded instance has no effect, rotate through the account flow instead.
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      WebsiteName: ${WEBSITE_NAME:-MyHub}
+      # Canonical URL of the showcase page once /showcase redirects away (render-traefik-config.sh reads the same key).
+      Marketing__ShowcaseRedirectUrl: ${SHOWCASE_REDIRECT_URL:-}
+      # Account UI (the SPA). See RUNBOOK "Account UI". AUTH_REGISTRABLE_DOMAIN is required: without it Compose
+      # stops here, before the running API is replaced by one that refuses to start.
+      # UiMode and AccountApi__Enabled are retired; passed only so a ROLLBACK to a pre-KAN-250 image keeps Spa mode.
+      Auth__UiMode: ${AUTH_UI_MODE:-}
+      Auth__AccountApi__Enabled: ${AUTH_ACCOUNT_API_ENABLED:-}
+      Auth__SpaBaseUrl: ${AUTH_SPA_BASE_URL:-}
+      Auth__SpaLoginPath: ${AUTH_SPA_LOGIN_PATH:-}
+      Auth__LoginChallengeLifetimeMinutes: ${AUTH_LOGIN_CHALLENGE_LIFETIME_MINUTES:-}
+      Auth__RegistrableDomain: ${AUTH_REGISTRABLE_DOMAIN:?AUTH_REGISTRABLE_DOMAIN is required (RUNBOOK - Account UI)}
+      # SMTP
+      SMTPHost: ${SMTP_HOST}
+      SMTPPort: ${SMTP_PORT}
+      SMTPUser: ${SMTP_USER}
+      SMTPPassword: ${SMTP_PASSWORD}
+      # Stripe (Production variants). ⚠ BILLING — real live/test keys per tenant.
+      # PaymentMode selects the active IPaymentProvider: None (payments off) | Standalone
+      # (owner's own Stripe account, no platform fee) | Connect (marketplace + platform fee).
+      # Mirrors the staging template so the prod stack actually reads it; unset => None.
+      PaymentMode: ${PAYMENT_MODE:-None}
+      StripeSecretAPIKey: ${STRIPE_SECRET_API_KEY}
+      StripeSecretWebhookSigningKey: ${STRIPE_WEBHOOK_SIGNING_KEY}
+      NettApplicationFee: ${NETT_APPLICATION_FEE:-0.1}
+      # Cloudflare R2 storage + media-delivery Worker (external)
+      Storage__R2__AccountId: ${R2_ACCOUNT_ID}
+      Storage__R2__AccessKeyId: ${R2_ACCESS_KEY_ID}
+      Storage__R2__SecretAccessKey: ${R2_SECRET_ACCESS_KEY}
+      Storage__R2__BucketName: ${R2_BUCKET_NAME}
+      Storage__R2__PublicBaseUrl: ${R2_PUBLIC_BASE_URL}
+      Storage__R2__PlaybackSigningSecret: ${R2_PLAYBACK_SIGNING_SECRET}
+      # KAN-159: secret for the daily salt of anonymous view keys. REQUIRED (>= 32 chars): the API refuses
+      # to start in Production without it. Generate once per tenant: openssl rand -hex 32
+      Views__AnonymousKeySecret: ${VIEWS_ANON_KEY_SECRET}
+      # Upload admission control — enforced at POST /Processing/presign, BEFORE a signed PUT URL
+      # exists, and again at /Processing/complete. Without it any authenticated creator can park a
+      # file of any type and any size in the tenant's R2 bucket. All four are optional; the values
+      # below ARE the code defaults (UploadValidationOptions), repeated here so an operator can see
+      # and retune them per instance.
+      #   *_EXTENSIONS / *_CONTENT_TYPES : comma-separated allowlists (leading dot optional).
+      #   MAX_FILE_SIZE_BYTES            : per-file ceiling; 10 GiB. Non-positive disables the cap.
+      #   STORAGE_QUOTA_BYTES            : total accepted source bytes per INSTANCE (there is no
+      #                                    per-account quota yet); 500 GiB. Non-positive = unlimited.
+      UPLOAD_ALLOWED_EXTENSIONS: "${UPLOAD_ALLOWED_EXTENSIONS:-mp4,mov,mkv,webm,avi,m4v}"
+      UPLOAD_ALLOWED_CONTENT_TYPES: "${UPLOAD_ALLOWED_CONTENT_TYPES:-video/mp4,video/quicktime,video/x-matroska,video/webm,video/x-msvideo,video/x-m4v}"
+      UPLOAD_MAX_FILE_SIZE_BYTES: "${UPLOAD_MAX_FILE_SIZE_BYTES:-10737418240}"
+      UPLOAD_STORAGE_QUOTA_BYTES: "${UPLOAD_STORAGE_QUOTA_BYTES:-536870912000}"
+      # ffmpeg thread cap for the HLS ladder encode (decoder, filter graph and each x264 encoder).
+      # ffmpeg runs INSIDE this container, so uncapped it takes every core and starves the API.
+      # 0 (the fallback here) = auto: nproc - 1, floored at 1 — a 4-core box keeps 3, a 2-core box 1.
+      # Set a positive number only to override that. Independent of the Hangfire WorkerCount (2).
+      TRANSCODE_FFMPEG_THREADS: "${TRANSCODE_FFMPEG_THREADS:-0}"
+      # OpenAI — comment moderation (translate -> moderate) before a comment is persisted, and the
+      # translation step that precedes it.
+      #
+      # FALLBACK ONLY, as of the BYO-key work: an admin can store the instance's own OpenAI key from
+      # the admin panel (PUT /api/admin/moderation/api-key), which is encrypted into the InstanceSecrets
+      # table and TAKES PRECEDENCE over this env var. Deploy-per-customer means the client pays their
+      # own OpenAI bill, so this value is the operator's fallback (and what the showcase instance runs
+      # on) rather than the primary source. Clearing the stored key (DELETE on the same route) falls
+      # back here.
+      #
+      # WITHOUT any key at all — none stored and this unset — OpenAIModerationService fails OPEN and
+      # every comment is written unmoderated, logging only
+      # "[Moderation] no OpenAI API key resolved — failing open".
+      # A wrong/revoked value here degrades the same silent way (a 401 from OpenAI also fails open), so
+      # verify with GET /api/admin/moderation/status after changing it. A key set through the ADMIN
+      # PANEL is probed before it is stored, so that path rejects a bad key at save time instead.
+      # ModerationModel is intentionally omitted: the code already defaults it to
+      # omni-moderation-latest (OpenAIModerationService.CheckAsync).
+      OpenAI__ApiKey: ${OPENAI_API_KEY}
+      # Per-instance settings seed (KAN-140): branding + entry notice applied at startup from a BOX-LOCAL
+      # file, seed-once — it re-applies only when its "seedVersion" is raised, so admin-panel edits win
+      # between bumps. No file at this path = no-op (every existing box). In Production an invalid file
+      # FAILS THE CONTAINER on purpose. Template: instance/settings.seed.example.json. The real file is
+      # excluded from the deploy rsync, like .env, so a deploy never overwrites it.
+      InstanceSeed__Path: /app/instance/settings.seed.json
+    volumes:
+      # Persist ASP.NET Data Protection keys across container recreation. Without this, every deploy
+      # rotates the keys and invalidates ALL Identity.Application cookie sessions (users logged out;
+      # uploads 400 with "Unprotect ticket failed").
+      #
+      # ⚠ NOW ALSO THE ENCRYPTION KEY FOR STORED SECRETS (InstanceSecrets — the client's own OpenAI
+      # key). Losing this volume is no longer just "everyone logs out": every stored secret becomes
+      # PERMANENTLY undecryptable. That degrades safely rather than breaking the instance — the
+      # undecryptable value is treated as not-configured, a warning is logged and the OPENAI_API_KEY
+      # env var above takes over — but the client must re-enter their key in the admin panel to get
+      # back on their own OpenAI billing. Back this volume up; never `docker compose down -v` on an
+      # instance you intend to keep.
+      - dataprotection_keys:/keys
+      # The instance seed DIRECTORY, read-only (see InstanceSeed__Path above). A directory, not the file:
+      # bind-mounting a missing file makes Docker create a directory in its place.
+      - ./instance:/app/instance:ro
+    networks: [backend, edge]
+
+  mailbox:
+    image: ghcr.io/OWNER/myhub-mailbox:${IMAGE_TAG:-sfw-mvp}
+    restart: unless-stopped
+    depends_on: [rabbitmq]
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      # Host header allow-list; any other host gets 400. Stripe is the only caller, through Traefik on MAILBOX_HOST.
+      # mailbox, localhost: checks from inside the Docker network, docker exec.
+      AllowedHosts: "${MAILBOX_HOST:?MAILBOX_HOST is required};mailbox;localhost;127.0.0.1"
+      # KAN-183: peers allowed to set X-Forwarded-For/-Proto (comma-separated). Blank = RFC1918 default,
+      # which covers the Docker network Traefik sits on. Narrow to the edge network CIDR if you want.
+      ForwardedHeaders__KnownNetworks: ${FORWARDED_KNOWN_NETWORKS:-}
+      ForwardedHeaders__KnownProxies: ${FORWARDED_KNOWN_PROXIES:-}
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Username: ${RABBITMQ_USER:-myhub}
+      RabbitMQ__Password: ${RABBITMQ_PASSWORD}
+      # KAN-172: the mailbox verifies the Stripe signature at the edge (400 on a missing/invalid one,
+      # 503 when this is unset). Same .env variable the api reads; ASPNETCORE_ENVIRONMENT=Production
+      # makes it read the *Secret* key name.
+      StripeSecretWebhookSigningKey: ${STRIPE_WEBHOOK_SIGNING_KEY}
+    networks: [backend, edge]
+
+  clientapp:
+    # REACT_APP_* (per-tenant OAuth config) are baked into this image at CI build time
+    # (see .github/workflows/deploy.yml). To change them, rebuild via CI, not here.
+    image: ghcr.io/OWNER/myhub-clientapp:${IMAGE_TAG:-sfw-mvp}
+    restart: unless-stopped
+    networks: [edge]
+
+  # ── Umami — self-hosted, privacy-friendly web analytics (KAN-78 / milestone C1) ────────
+  # One tenant-local analytics instance. Reuses the EXISTING Postgres (its own `umami` database
+  # + least-privilege `umami` role) — NO second Postgres container. Not yet routed by Traefik:
+  # public HTTPS exposure is KAN-79 (C2) and geolocation is KAN-80 (C3). Until C2 it is reachable
+  # only inside the `backend` network (docker compose exec / an SSH tunnel).
+  umami:
+    # Pinned by DIGEST (postgresql-latest == v3.2 at time of writing) so no floating tag ships.
+    # Re-pin when bumping:  docker pull docker.umami.is/umami-software/umami:postgresql-latest
+    #                       docker inspect --format '{{index .RepoDigests 0}}' docker.umami.is/umami-software/umami:postgresql-latest
+    image: docker.umami.is/umami-software/umami:postgresql-latest@sha256:8edfe4beaef13f9d1300619fa264ef250a3688df9cc54d24ca830ca31cb475ec
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_TYPE: postgresql
+      DATABASE_URL: "postgresql://umami:${UMAMI_DB_PASSWORD}@db:5432/umami"
+      APP_SECRET: ${UMAMI_APP_SECRET}
+    healthcheck:
+      # Image is node/alpine-based; busybox wget is present. If a future tag drops it, swap for a
+      # node one-liner or delete this block — startup ordering is already handled by depends_on.
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/heartbeat >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    networks:
+      - backend
+
+networks:
+  backend: { driver: bridge }
+  edge: { driver: bridge }
+
+volumes:
+  postgres_data:
+  rabbitmq_data:
+  traefik_letsencrypt:
+  dataprotection_keys:

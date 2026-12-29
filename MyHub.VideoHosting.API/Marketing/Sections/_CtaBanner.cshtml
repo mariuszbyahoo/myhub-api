@@ -1,0 +1,28 @@
+@model CtaBannerSection
+@{
+    var variant = Model.Variant switch { CtaBannerVariant.Plain => "plain", CtaBannerVariant.Card => "card", _ => "band" };
+    var inline = Model.Layout == CtaBannerLayout.Inline;
+}
+<section class="mk-section mk-cta mk-cta-@variant@(inline ? " mk-cta-inline" : "")">
+    <div class="mk-wrap">
+        <div class="mk-cta-box">
+            <div class="mk-cta-text">
+                @if (!string.IsNullOrWhiteSpace(Model.Heading))
+                {
+                    <h2>@Model.Heading</h2>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.Subheading))
+                {
+                    <p class="mk-sub">@Model.Subheading</p>
+                }
+            </div>
+            <div class="mk-actions">
+                @await Html.PartialAsync("~/Marketing/Sections/_CtaButton.cshtml", Model.Cta)
+                @if (Model.SecondaryCta != null)
+                {
+                    @await Html.PartialAsync("~/Marketing/Sections/_CtaLink.cshtml", Model.SecondaryCta)
+                }
+            </div>
+        </div>
+    </div>
+</section>

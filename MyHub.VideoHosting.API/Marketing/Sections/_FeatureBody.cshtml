@@ -1,0 +1,18 @@
+@model FeatureItem
+@if (!string.IsNullOrWhiteSpace(Model.Badge))
+{
+    <span class="mk-feature-badge" aria-hidden="true">@Model.Badge</span>
+}
+@if (!string.IsNullOrWhiteSpace(Model.Icon))
+{
+    <div class="mk-feature-icon">@Model.Icon</div>
+}
+<h3>@Model.Title</h3>
+@if (!string.IsNullOrWhiteSpace(Model.Body))
+{
+    <p>@Model.Body</p>
+}
+@if (!string.IsNullOrWhiteSpace(Model.Note))
+{
+    <p class="mk-feature-note">@Model.Note</p>
+}

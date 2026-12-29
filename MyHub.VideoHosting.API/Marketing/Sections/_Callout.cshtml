@@ -1,0 +1,25 @@
+@model CalloutSection
+@inject ICtaLinkResolver Links
+<section class="mk-section">
+    <div class="mk-wrap">
+        <div class="mk-callout mk-callout-@Model.Variant.ToString().ToLowerInvariant()">
+            @if (!string.IsNullOrWhiteSpace(Model.Icon))
+            {
+                <span class="mk-callout-icon" aria-hidden="true">@Model.Icon</span>
+            }
+            <div>
+                <h2>@Model.Heading</h2>
+                @PageHtml.Prose(Model.Body, Links)
+                @if (Model.Items.Count > 0)
+                {
+                    <ul>
+                        @foreach (var item in Model.Items)
+                        {
+                            <li>@PageHtml.Inline(item, Links)</li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</section>

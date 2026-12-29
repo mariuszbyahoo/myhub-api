@@ -1,0 +1,144 @@
+[
+ {
+  "type": "hero",
+  "heading": "Your videos. Your audience. Your revenue.",
+  "titleSecondLine": null,
+  "subheading": "A subscription video platform you actually own — your own domain, branding, payments, and subscriber list. Independent from any algorithm that can demonetize you overnight.",
+  "backgroundImageKey": "/hero-myhub-bg.png",
+  "cta": {
+   "label": "Book a call",
+   "mode": "BookCall",
+   "target": "https://example.com/[booking-link]",
+   "sectionAnchor": null
+  },
+  "badge": null,
+  "priceLabel": null,
+  "variant": "default",
+  "overlayStrength": null
+ },
+ {
+  "type": "featureGrid",
+  "heading": "Why creators move to MyHub",
+  "items": [
+   {
+    "icon": null,
+    "title": "You own it, end to end",
+    "body": "Your domain, your branding, your deployed instance. Your subscribers' data and your Stripe account are yours, not a platform's sub-account. Export everything, any time."
+   },
+   {
+    "icon": null,
+    "title": "You can't be demonetized",
+    "body": "No algorithm, no ad policy, no platform sitting between you and the people paying you. You set the rules on your own platform."
+   },
+   {
+    "icon": null,
+    "title": "Flat price, locked for life",
+    "body": "$149/mo for founding clients, $199 after — forever. No per-subscriber fee, no revenue cut. Your bill doesn't grow when you do."
+   },
+   {
+    "icon": null,
+    "title": "Bandwidth is free",
+    "body": "Built on Cloudflare R2, where streaming egress costs $0. The tens of terabytes your members stream would be thousands a month on other stacks — here it's part of ~$100/mo hosting."
+   },
+   {
+    "icon": null,
+    "title": "Provider-agnostic payments",
+    "body": "Stripe today, swappable tomorrow. If a processor drops your niche, your platform doesn't go down with it."
+   },
+   {
+    "icon": null,
+    "title": "Built for you, not a template",
+    "body": "A real instance branded and configured for your catalogue — not a theme you rent on someone else's site."
+   }
+  ]
+ },
+ {
+  "type": "videoShowcase",
+  "heading": "See it in action",
+  "filmIds": []
+ },
+ {
+  "type": "richText",
+  "heading": "The math that matters",
+  "body": "Uscreen charges $149/mo plus $1.99 per subscriber. At 3,000 members that's about $6,000 every month. Patreon takes 10% of everything; Vimeo OTT takes $1 per subscriber. Their bill scales with your success. MyHub is $199 flat, forever, plus your own hosting — which runs around $100/mo because bandwidth is free on this stack. Call it roughly $300 all-in at 3,000 subscribers, against their $6,000. The difference stays in your account, not theirs."
+ },
+ {
+  "type": "pricing",
+  "heading": "One flat price. Locked for life.",
+  "tiers": [
+   {
+    "name": "Founding",
+    "price": "$149",
+    "period": "mo",
+    "features": [
+     "For the first three clients",
+     "Lifetime-locked — this price never rises for you",
+     "No per-subscriber fee, no revenue cut, ever"
+    ],
+    "cta": {
+     "label": "Book a call",
+     "mode": "BookCall",
+     "target": "https://example.com/[booking-link]",
+     "sectionAnchor": null
+    }
+   },
+   {
+    "name": "Standard",
+    "price": "$199",
+    "period": "mo",
+    "features": [
+     "Flat and lifetime-locked",
+     "No per-subscriber fee, no revenue cut, ever"
+    ],
+    "cta": {
+     "label": "Book a call",
+     "mode": "BookCall",
+     "target": "https://example.com/[booking-link]",
+     "sectionAnchor": null
+    }
+   }
+  ]
+ },
+ {
+  "type": "richText",
+  "heading": null,
+  "body": "Hosting billed separately at cost — roughly $60–120/mo depending on your library size and viewing hours. That's the whole price list."
+ },
+ {
+  "type": "faq",
+  "heading": "Questions",
+  "items": [
+   {
+    "question": "Is it really my platform, or a sub-account on yours?",
+    "answer": "Yours. Your own domain, your own deployed instance, your own Stripe account and subscriber database. If you ever leave, you take your content, your data, and your audience with you — full export, your domain stays yours."
+   },
+   {
+    "question": "What if a payment processor drops my niche?",
+    "answer": "Payments sit behind a swappable layer. Stripe is the default, but your platform doesn't depend on any single processor's content policy — that's the point of running on your own instance and your own payments."
+   },
+   {
+    "question": "What does hosting actually cost?",
+    "answer": "Roughly $60–120/mo depending on your library size and how much your members watch, billed at cost and separate from the flat fee. Bandwidth — usually the expensive part — is free on this stack, which is why it stays low even at thousands of subscribers."
+   },
+   {
+    "question": "Do you offer native mobile and TV apps?",
+    "answer": "Not today. MyHub is video-platform-first and runs on the web on every device. If native apps are a hard requirement, an established platform may fit you better — ownership, economics, and content freedom are the trade."
+   },
+   {
+    "question": "You're one founder — what if you're not around?",
+    "answer": "You own your instance, your content, your subscriber data, and your cloud accounts — none of it is locked to me. On exit you get a full data export and keep your domain. You are never stranded on infrastructure you don't control."
+   }
+  ]
+ },
+ {
+  "type": "ctaBanner",
+  "heading": "See it running on your own catalogue",
+  "subheading": "A short call is the fastest way to see whether MyHub fits how you sell.",
+  "cta": {
+   "label": "Book a call",
+   "mode": "BookCall",
+   "target": "https://example.com/[booking-link]",
+   "sectionAnchor": null
+  }
+ }
+]

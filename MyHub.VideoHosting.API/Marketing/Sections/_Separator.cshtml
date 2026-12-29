@@ -1,0 +1,9 @@
+@model SeparatorSection
+@if (Model.Style == SeparatorStyle.Line)
+{
+    <div class="mk-separator"><div class="mk-wrap"><hr /></div></div>
+}
+else
+{
+    <div class="mk-separator" role="separator"><span aria-hidden="true">✱ ✱ ✱ ✱ ✱</span></div>
+}

@@ -1,0 +1,39 @@
+﻿using MyHub.VideoHosting.API.Auth.AccountApi;
+using MyHub.VideoHosting.Contracts.Services;
+using MyHub.VideoHosting.DTOs;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+
+namespace MyHub.VideoHosting.API.Controllers
+{
+    [Route("[controller]")]
+    [ApiController]
+    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "Admin,admin,ADMIN")]
+    [RequireSpaOrigin]
+    public class MerchantController : ControllerBase
+    {
+        private readonly IMerchantService _merchantService;
+
+        public MerchantController(IMerchantService merchantService)
+        {
+            _merchantService = merchantService;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetMerchant()
+        {
+            var res = await _merchantService.GetMerchant();
+
+            return Ok(res);
+        }
+
+        [HttpPut]
+        public async Task<IActionResult> UpsertMerchant([FromBody] MerchantDto newMerchant)
+        {
+            var res = await _merchantService.UpsertMerchant(newMerchant);
+            return Ok(res);
+        }
+    }
+}

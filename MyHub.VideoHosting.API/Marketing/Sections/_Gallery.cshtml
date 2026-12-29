@@ -1,0 +1,21 @@
+@model GallerySection
+<section class="mk-section mk-gallery">
+    <div class="mk-wrap">
+        @if (!string.IsNullOrWhiteSpace(Model.Heading))
+        {
+            <h2>@Model.Heading</h2>
+        }
+        <div class="mk-gallery-grid">
+            @foreach (var image in Model.Images)
+            {
+                <figure class="mk-gallery-item">
+                    <img src="@image.ImageUrl" alt="@(image.Caption ?? string.Empty)" loading="lazy" />
+                    @if (!string.IsNullOrWhiteSpace(image.Caption))
+                    {
+                        <figcaption>@image.Caption</figcaption>
+                    }
+                </figure>
+            }
+        </div>
+    </div>
+</section>

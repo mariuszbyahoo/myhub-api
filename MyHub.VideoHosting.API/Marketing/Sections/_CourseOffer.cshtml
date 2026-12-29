@@ -1,0 +1,38 @@
+@model CourseOfferSection
+@{
+    var texts = (PageTexts)ViewData["Texts"]!;
+}
+<section class="mk-section mk-offer">
+    <div class="mk-wrap">
+        <div class="mk-offer-card">
+            <h2>@Model.CourseName</h2>
+            <p>@Model.CourseDescription</p>
+            @if (Model.RegularPrice is { } regular)
+            {
+                <p class="mk-offer-regular">@texts.RegularPrice: <s>@PriceFormat.Format(regular, Model.Currency)</s></p>
+            }
+            <p class="mk-offer-price">@PriceFormat.Format(Model.Price ?? 0, Model.Currency)</p>
+            @if (Model.RegularPrice != null && Model.LowestPrice30Days is { } lowest)
+            {
+                <p class="mk-offer-lowest">@texts.LowestPrice: @PriceFormat.Format(lowest, Model.Currency)</p>
+            }
+            @if (Model.Features.Count > 0)
+            {
+                <ul>
+                    @foreach (var feature in Model.Features)
+                    {
+                        <li>@feature</li>
+                    }
+                </ul>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.Note))
+            {
+                <p class="mk-offer-note">@Model.Note</p>
+            }
+            @if (Model.Cta != null)
+            {
+                @await Html.PartialAsync("~/Marketing/Sections/_CtaButton.cshtml", Model.Cta)
+            }
+        </div>
+    </div>
+</section>

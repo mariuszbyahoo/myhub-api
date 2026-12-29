@@ -1,0 +1,60 @@
+@model HeroSection
+@inject ICtaLinkResolver Links
+@{
+    var letter = Model.Variant == HeroVariant.Letter;
+    // The URL goes into a CSS string inside a style attribute: anything that could end either is not an image.
+    var image = !letter && LinkRules.IsCssImage(Model.BackgroundImageKey) ? Links.Image(Model.BackgroundImageKey) : null;
+    var overlay = image != null && Model.OverlayStrength != null;
+    var css = "mk-hero" + (letter ? " mk-hero-letter" : "") + (image != null ? " mk-hero-bg" : "") + (overlay ? " mk-hero-overlay" : "");
+    var style = image == null ? null : $"--mk-hero-img: url('{image}')" + (overlay ? $"; --mk-hero-strength: {Math.Clamp(Model.OverlayStrength!.Value, 0, 100)}%" : "");
+    var two = !string.IsNullOrWhiteSpace(Model.TitleSecondLine);
+    // No title style = the rule from before the option existed: a second line means an outlined first line.
+    var outline = Model.TitleStyle == null ? two : Model.TitleStyle == HeroTitleStyle.Outline;
+    var media = Model.Media != null && LinkRules.IsCssImage(Model.Media.ImageUrl) ? Links.Image(Model.Media.ImageUrl) : null;
+}
+<section class="@css" style="@style">
+    <div class="mk-wrap">
+        @if (!string.IsNullOrWhiteSpace(Model.Eyebrow))
+        {
+            <p class="mk-eyebrow">@Model.Eyebrow</p>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.Badge))
+        {
+            <p class="mk-badge">@Model.Badge</p>
+        }
+        @if (!two)
+        {
+            <h1 class="@(outline ? "mk-title-outline" : null)">@Model.Heading</h1>
+        }
+        else
+        {
+            <h1 class="mk-title-two"><span class="@(outline ? "mk-title-outline" : null)">@Model.Heading</span> <span>@Model.TitleSecondLine</span></h1>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.Subheading))
+        {
+            @* The subtitle is body text, a letter's too: it is never a second headline. *@
+            <p class="mk-sub@(letter ? " mk-bar" : "")">@PageHtml.Inline(Model.Subheading, Links)</p>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.PriceLabel))
+        {
+            <p class="mk-hero-price">@Model.PriceLabel</p>
+        }
+        @if (Model.Cta != null || Model.SecondaryCta != null)
+        {
+            <div class="mk-actions">
+                @if (Model.Cta != null)
+                {
+                    @await Html.PartialAsync("~/Marketing/Sections/_CtaButton.cshtml", Model.Cta)
+                }
+                @if (Model.SecondaryCta != null)
+                {
+                    @await Html.PartialAsync("~/Marketing/Sections/_CtaLink.cshtml", Model.SecondaryCta)
+                }
+            </div>
+        }
+        @if (media != null)
+        {
+            <figure class="mk-hero-media"><img src="@media" alt="@Model.Media!.Alt" loading="lazy" /></figure>
+        }
+    </div>
+</section>

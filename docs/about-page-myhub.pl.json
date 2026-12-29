@@ -1,0 +1,103 @@
+{
+  "slug": "about",
+  "title": "O platformie",
+  "metaDescription": "Działająca strona MyHub: przeglądaj bibliotekę, zobacz jak zbudowano tę stronę i zdobądź własną platformę.",
+  "sections": [
+    {
+      "type": "columns",
+      "ratio": "3:2",
+      "gap": "large",
+      "verticalAlign": "center",
+      "mobile": "stack",
+      "columns": [
+        {
+          "blocks": [
+            {
+              "type": "hero",
+              "eyebrow": "Pokaz na żywo",
+              "heading": "To jest działająca strona MyHub.",
+              "subheading": "Prawdziwa instancja, działająca na serwerze, domenie i koncie Stripe swojego właściciela. Rozejrzyj się.",
+              "cta": {
+                "label": "Przeglądaj bibliotekę",
+                "mode": "ExternalUrl",
+                "target": "/library"
+              },
+              "secondaryCta": {
+                "label": "Obejrzyj wycieczkę",
+                "mode": "ScrollToSection",
+                "sectionAnchor": "tour"
+              },
+              "appearance": {
+                "align": "left"
+              }
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "libraryPreview",
+              "heading": "Biblioteka",
+              "count": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "featureGrid",
+      "heading": "Trzy rzeczy do zrobienia tutaj",
+      "items": [
+        {
+          "badge": "1",
+          "title": "Oglądaj",
+          "body": "Darmowe filmy odtwarzają się od razu. Płatne pokazują paywall, który zobaczą Twoi członkowie.",
+          "note": "Tryb testowy, nic nie jest pobierane. Zapłać kartą 4242 4242 4242 4242, dowolną przyszłą datą ważności, dowolnym CVC i dowolnym imieniem.",
+          "link": {
+            "url": "/library",
+            "label": "Otwórz bibliotekę"
+          }
+        },
+        {
+          "badge": "2",
+          "title": "Porozmawiaj z twórcą",
+          "body": "30 minut z inżynierem, który to zbudował. Przyjdź ze swoim kanałem i pytaniami.",
+          "link": {
+            "url": "https://calendly.com/mariuszbudzisz94/30min",
+            "label": "Umów rozmowę"
+          }
+        },
+        {
+          "badge": "3",
+          "title": "Strony",
+          "body": "Ta strona powstała w panelu administratora, z gotowych bloków, bez kodu."
+        }
+      ]
+    },
+    {
+      "type": "videoShowcase",
+      "anchorId": "tour",
+      "heading": "Zobacz, jak to działa",
+      "filmIds": []
+    },
+    {
+      "type": "richText",
+      "body": "Strona członka: zarejestruj się, subskrybuj, oglądaj.",
+      "appearance": {
+        "padding": "compact"
+      }
+    },
+    {
+      "type": "ctaBanner",
+      "variant": "card",
+      "layout": "inline",
+      "heading": "Chcesz taką dla własnej publiczności?",
+      "subheading": "Twoja domena, Twój Stripe, Twój serwer. Jedna stała cena, bez prowizji od sprzedaży.",
+      "cta": {
+        "label": "Zdobądź własną platformę",
+        "mode": "ExternalUrl",
+        "target": "https://promo.myhub.com.pl"
+      }
+    }
+  ]
+}

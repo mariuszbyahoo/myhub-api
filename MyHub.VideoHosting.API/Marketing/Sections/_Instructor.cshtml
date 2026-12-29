@@ -1,0 +1,43 @@
+@model InstructorSection
+@inject ICtaLinkResolver Links
+@{
+    var image = LinkRules.IsImage(Model.ImageUrl) ? Links.Image(Model.ImageUrl) : null;
+}
+<section class="mk-section mk-instructor">
+    <div class="mk-wrap">
+        @if (!string.IsNullOrWhiteSpace(Model.Heading))
+        {
+            <h2>@Model.Heading</h2>
+        }
+        <div class="mk-instructor-card">
+            @if (image != null)
+            {
+                <img src="@image" alt="@(string.IsNullOrWhiteSpace(Model.ImageAlt) ? Model.Name : Model.ImageAlt)" loading="lazy" />
+            }
+            <div>
+                <h3>@Model.Name</h3>
+                @if (!string.IsNullOrWhiteSpace(Model.Role))
+                {
+                    <p class="mk-instructor-role">@Model.Role</p>
+                }
+                @PageHtml.Prose(Model.Bio, Links)
+                @if (Model.Highlights.Count > 0)
+                {
+                    <ul>
+                        @foreach (var item in Model.Highlights)
+                        {
+                            <li>@item</li>
+                        }
+                    </ul>
+                }
+                @foreach (var link in Model.Links)
+                {
+                    if (Links.Link(link.Url) is { } target)
+                    {
+                        <p>@PageHtml.Anchor(target, link.Label)</p>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</section>

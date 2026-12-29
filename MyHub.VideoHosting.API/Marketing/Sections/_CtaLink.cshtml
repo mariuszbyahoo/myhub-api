@@ -1,0 +1,17 @@
+@model Cta
+@inject ICtaLinkResolver CtaLinks
+@* A call to action drawn as a text link (the secondary action next to a button). *@
+@{
+    var link = CtaLinks.Resolve(Model);
+}
+@if (!string.IsNullOrWhiteSpace(Model.Label))
+{
+    if (link.IsExternal)
+    {
+        <a class="mk-ui mk-linkbtn" href="@link.Href" target="_blank" rel="noopener noreferrer">@Model.Label</a>
+    }
+    else
+    {
+        <a class="mk-ui mk-linkbtn" href="@link.Href">@Model.Label</a>
+    }
+}

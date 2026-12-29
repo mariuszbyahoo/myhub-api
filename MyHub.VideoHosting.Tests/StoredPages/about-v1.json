@@ -1,0 +1,167 @@
+[
+ {
+  "type": "videoShowcase",
+  "heading": null,
+  "filmIds": []
+ },
+ {
+  "type": "hero",
+  "heading": "Own Your Platform. Own Your Audience. Own Your Future.",
+  "titleSecondLine": null,
+  "subheading": "MyHub is a white-label video platform built for creators who are done playing by someone else's rules.",
+  "backgroundImageKey": null,
+  "cta": null,
+  "badge": null,
+  "priceLabel": null,
+  "variant": "default",
+  "overlayStrength": null
+ },
+ {
+  "type": "richText",
+  "heading": "The Problem With Every Platform You're Already Using",
+  "body": "YouTube can demonetize you overnight. Kajabi holds your subscribers' payment data hostage. Teachable takes a cut of every sale. Twitch owns your audience relationship. When the algorithm changes, when the platform raises prices, when the terms of service shift — you find out last.\n\nYou built the audience. Someone else built the cage."
+ },
+ {
+  "type": "richText",
+  "heading": "What MyHub Is",
+  "body": "MyHub gives you your own branded video platform — hosted on your infrastructure, connected to your Stripe account, running on your domain.\n\nNot a subdomain. Not a tenant on someone else's server. Yours."
+ },
+ {
+  "type": "featureGrid",
+  "heading": "What's included",
+  "items": [
+   {
+    "icon": null,
+    "title": "Video library with HLS streaming and access control (free vs premium content)",
+    "body": ""
+   },
+   {
+    "icon": null,
+    "title": "Subscription and one-time purchase payments — directly to your Stripe account",
+    "body": ""
+   },
+   {
+    "icon": null,
+    "title": "Custom domain — your brand, not ours",
+    "body": ""
+   },
+   {
+    "icon": null,
+    "title": "User registration, email confirmation, role-based access",
+    "body": ""
+   },
+   {
+    "icon": null,
+    "title": "Admin panel — upload, manage, publish",
+    "body": ""
+   },
+   {
+    "icon": null,
+    "title": "Automatic deployments — every update we ship, you get",
+    "body": ""
+   }
+  ]
+ },
+ {
+  "type": "featureGrid",
+  "heading": "Coming soon",
+  "items": [
+   {
+    "icon": null,
+    "title": "Twitch and live streaming integration",
+    "body": ""
+   },
+   {
+    "icon": null,
+    "title": "Digital storefront",
+    "body": ""
+   },
+   {
+    "icon": null,
+    "title": "Community forum",
+    "body": ""
+   },
+   {
+    "icon": null,
+    "title": "E-learning certificates and point systems",
+    "body": ""
+   },
+   {
+    "icon": null,
+    "title": "More payment processors and streaming providers",
+    "body": ""
+   }
+  ]
+ },
+ {
+  "type": "richText",
+  "heading": "Pricing",
+  "body": "$149/month — platform license\n\nYour infrastructure costs — typically $10–40/month depending on video volume (VPS + storage + CDN)\n\nNo transaction fees from us. No revenue share. No contact limits. No product limits.\n\nEarly Adopter Guarantee: The price you start at is the price you keep. Forever. As the platform grows and new features ship, your rate stays locked. Kajabi raised prices 25% in January 2026 without warning. We won't do that to you.\n\n5-Year Plan: Pay 5 years upfront ($8,940) and get free setup + lifetime updates via automatic deployments. You never pay for configuration again."
+ },
+ {
+  "type": "richText",
+  "heading": "Why Now",
+  "body": "MyHub is early. That's the point.\n\nCreators who join now get founder pricing, direct access to the roadmap, and the ability to influence what gets built next. The platform will grow. Your price won't."
+ },
+ {
+  "type": "featureGrid",
+  "heading": "Who This Is For",
+  "items": [
+   {
+    "icon": null,
+    "title": "Independent journalists and documentary creators who need an archive YouTube can't touch",
+    "body": ""
+   },
+   {
+    "icon": null,
+    "title": "Course creators tired of Teachable's transaction fees and Kajabi's lock-in",
+    "body": ""
+   },
+   {
+    "icon": null,
+    "title": "Coaches and educators who want subscriptions without giving away 3-5% per transaction",
+    "body": ""
+   },
+   {
+    "icon": null,
+    "title": "Streamers who want their own home base beyond Twitch",
+    "body": ""
+   },
+   {
+    "icon": null,
+    "title": "Anyone building a digital business who wants to own the infrastructure",
+    "body": ""
+   }
+  ]
+ },
+ {
+  "type": "ctaBanner",
+  "heading": "Get Started",
+  "subheading": "Contact me to set up your platform.",
+  "cta": {
+   "label": "Email me",
+   "mode": "ExternalUrl",
+   "target": "mailto:[xxx]",
+   "sectionAnchor": null
+  }
+ },
+ {
+  "type": "footer",
+  "columns": [
+   {
+    "title": "Contact",
+    "links": [
+     {
+      "label": "[xxx]",
+      "url": "mailto:[xxx]"
+     },
+     {
+      "label": "Profile",
+      "url": "https://example.com/[profile]"
+     }
+    ]
+   }
+  ],
+  "copyright": null
+ }
+]

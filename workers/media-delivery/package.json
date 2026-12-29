@@ -1,0 +1,17 @@
+{
+  "name": "media-delivery",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cloudflare Worker fronting the private R2 bucket for token-protected 2D HLS delivery.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types --no-warnings test/index.test.ts"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241106.0",
+    "typescript": "^5.6.0",
+    "wrangler": "^3.86.0"
+  }
+}

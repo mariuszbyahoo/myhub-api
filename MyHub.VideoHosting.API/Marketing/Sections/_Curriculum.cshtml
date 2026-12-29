@@ -1,0 +1,55 @@
+@using System.Linq
+@model CurriculumSection
+@{
+    var texts = (PageTexts)ViewData["Texts"]!;
+    var lessons = Model.Parts.SelectMany(p => p.Lessons).ToList();
+    var totals = new List<string> { texts.PartCount(Model.Parts.Count), texts.LessonCount(lessons.Count) };
+    // A total that leaves out the lessons without a duration would be a wrong total.
+    if (lessons.Count > 0 && lessons.All(l => l.DurationMinutes != null)) totals.Add(texts.Duration(lessons.Sum(l => l.DurationMinutes!.Value)));
+}
+<section class="mk-section mk-curriculum">
+    <div class="mk-wrap">
+        @if (!string.IsNullOrWhiteSpace(Model.Heading))
+        {
+            <h2>@Model.Heading</h2>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.Summary))
+        {
+            <p>@Model.Summary</p>
+        }
+        @if (Model.ShowTotals)
+        {
+            <p class="mk-curriculum-totals">@string.Join(" • ", totals)</p>
+        }
+        @for (var i = 0; i < Model.Parts.Count; i++)
+        {
+            var part = Model.Parts[i];
+            <details class="mk-part" open="@(i == 0)">
+                <summary>@part.Title <span class="mk-part-count">@texts.LessonCount(part.Lessons.Count)</span></summary>
+                @if (!string.IsNullOrWhiteSpace(part.Description))
+                {
+                    <p>@part.Description</p>
+                }
+                @if (part.Lessons.Count > 0)
+                {
+                    <ol>
+                        @foreach (var lesson in part.Lessons)
+                        {
+                            <li>
+                                <span>@lesson.Title</span>
+                                @if (lesson.IsPreview)
+                                {
+                                    <span class="mk-lesson-preview">@texts.FreePreview</span>
+                                }
+                                @if (lesson.DurationMinutes is { } minutes)
+                                {
+                                    <span class="mk-lesson-time">@texts.Duration(minutes)</span>
+                                }
+                            </li>
+                        }
+                    </ol>
+                }
+            </details>
+        }
+    </div>
+</section>

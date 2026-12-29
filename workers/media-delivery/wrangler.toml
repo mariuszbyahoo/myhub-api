@@ -1,0 +1,52 @@
+name = "media-delivery"
+main = "src/index.ts"
+compatibility_date = "2024-11-01"
+
+# Private R2 bucket holding transcoded 2D HLS (videos/{id}/master.m3u8 + variants + .ts).
+[[r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "your-bucket"
+
+[vars]
+# CORS allow-origin for the player (the ClientApp origin). If unset, NO CORS headers are sent
+# (fail closed — there is no "*" fallback).
+ALLOWED_ORIGIN = "https://myhub.com.pl"
+# Max token lifetime in seconds: a signed exp beyond now + MAX_TTL_SECONDS (+300s clock skew) -> 403.
+# 14400 = the API default Storage:R2:PlaybackTokenTtlMinutes (240). Raise ONLY together with the API TTL.
+MAX_TTL_SECONDS = "14400"
+
+# MEDIA_SIGNING_SECRET is a secret, NOT a var — set it with:
+#   wrangler secret put MEDIA_SIGNING_SECRET
+# It MUST equal the API's Storage:R2:PlaybackSigningSecret user-secret.
+
+# Bind a media hostname (e.g. media.myhub.com.pl) to this Worker via a custom domain
+# in the Cloudflare dashboard, or uncomment and configure a route:
+# routes = [ { pattern = "media.myhub.com.pl/*", zone_name = "myhub.com.pl" } ]
+
+# ── DEV environment ───────────────────────────────────────────────────────────
+# Deploys a SEPARATE worker `media-delivery-dev` (the top-level config above is the
+# prod/default worker `media-delivery` and is left untouched). Same code — only the
+# env config below differs. `main` + `compatibility_date` are inherited from the top
+# level; the non-inheritable keys (name, r2_buckets, vars, routes) are redefined here.
+#
+#   Deploy:      wrangler deploy --env dev            (from workers/media-delivery/)
+#   Set secret:  wrangler secret put MEDIA_SIGNING_SECRET --env dev
+#                (dev value — its own signing secret, kept out of this file; must equal
+#                 the DEV API's Storage:R2:PlaybackSigningSecret)
+[env.dev]
+name = "media-delivery-dev"
+
+# Custom Domain for the dev worker. Declared here so the dev host is reproducible from
+# config (prod's media.myhub.com.pl is bound in the Cloudflare dashboard instead).
+routes = [ { pattern = "media-dev.myhub.com.pl", custom_domain = true } ]
+
+# Private DEV R2 bucket (same binding name so the code is unchanged).
+[[env.dev.r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "your-dev-bucket"
+
+[env.dev.vars]
+# CORS allow-origin for the dev player (the dev ClientApp origin).
+ALLOWED_ORIGIN = "https://dev.myhub.com.pl"
+# Same bound as prod (see [vars] above).
+MAX_TTL_SECONDS = "14400"

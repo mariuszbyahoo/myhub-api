@@ -1,0 +1,32 @@
+@model TilesSection
+@inject ICtaLinkResolver Links
+@* Cards linking to other pages. The URLs were checked when the draft was saved (TileRules); a tile that
+   would not pass today is rendered without its link rather than trusted. *@
+<section class="mk-section mk-tiles">
+    <div class="mk-wrap">
+        @if (!string.IsNullOrWhiteSpace(Model.Heading))
+        {
+            <h2>@Model.Heading</h2>
+        }
+        <div class="mk-feature-grid">
+            @foreach (var tile in Model.Items)
+            {
+                <div class="mk-feature mk-tile">
+                    @if (LinkRules.IsImage(tile.ImageUrl))
+                    {
+                        <img src="@Links.Image(tile.ImageUrl)" alt="" loading="lazy" style="width:100%;height:auto" />
+                    }
+                    <h3>@tile.Title</h3>
+                    @if (!string.IsNullOrWhiteSpace(tile.PriceLabel))
+                    {
+                        <p class="mk-tile-price">@tile.PriceLabel</p>
+                    }
+                    @if (Links.Link(tile.Url) is { } link)
+                    {
+                        @PageHtml.Anchor(link, tile.CtaLabel, "mk-btn mk-btn-sm")
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</section>

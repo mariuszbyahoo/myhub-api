@@ -1,0 +1,17 @@
+{
+  "seedVersion": 1,
+  "branding": {
+    "siteName": "MyHub",
+    "themePreset": "MyHub",
+    "tokenOverrides": {},
+    "layout": { "nav": "Sidebar" }
+  },
+  "entryNotice": {
+    "enabled": false,
+    "title": { "en": "Before you enter", "pl": "Zanim wejdziesz" },
+    "body": { "en": "Replace this with the instance's notice text.", "pl": "Zastąp ten tekst treścią komunikatu instancji." },
+    "acknowledgeLabel": { "en": "Enter", "pl": "Wejdź" },
+    "declineLabel": null,
+    "declineRedirectUrl": null
+  }
+}

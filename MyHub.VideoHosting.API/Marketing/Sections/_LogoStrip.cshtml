@@ -1,0 +1,24 @@
+@model LogoStripSection
+<section class="mk-section mk-logostrip">
+    <div class="mk-wrap">
+        @if (!string.IsNullOrWhiteSpace(Model.Heading))
+        {
+            <h2>@Model.Heading</h2>
+        }
+        <div class="mk-logos">
+            @foreach (var logo in Model.Logos)
+            {
+                if (!string.IsNullOrWhiteSpace(logo.Url))
+                {
+                    <a href="@logo.Url" target="_blank" rel="noopener noreferrer">
+                        <img class="mk-logo" src="@logo.ImageUrl" alt="@(logo.Alt ?? string.Empty)" loading="lazy" />
+                    </a>
+                }
+                else
+                {
+                    <img class="mk-logo" src="@logo.ImageUrl" alt="@(logo.Alt ?? string.Empty)" loading="lazy" />
+                }
+            }
+        </div>
+    </div>
+</section>

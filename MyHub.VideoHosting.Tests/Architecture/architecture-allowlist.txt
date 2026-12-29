@@ -1,0 +1,50 @@
+# ADR-001 architecture allow-list (KAN-193, A3).
+#
+# Every ADR-001 violation that existed when the architecture tests landed, listed explicitly.
+# Read by Architecture/ArchitectureTests.cs. Documented in docs/architecture/ADR-001-layered-monolith.md §6.
+#
+# Format: rule | entry | who removes it
+#   rule   one of: project-reference, controller-dbcontext, authorize-roles, sync-over-async
+#   entry  project-reference: "<Project> -> <Project>" (declared ProjectReference)
+#          other rules: the full name of the type the developer wrote (lambdas/state machines collapsed onto it)
+#
+# The list only shrinks:
+#   - a violation not listed here fails the build -> fix the code; never add new lines;
+#   - a listed violation that no longer occurs also fails -> delete its line in the same PR as the fix.
+
+# --- ADR-001 §2.2: project references ------------------------------------------------------------------
+# Domain is removed in the target state (§3): TokenCleanupWorker -> API/BackgroundJobs, AuthCodeGenerator -> Services/OAuth.
+project-reference | MyHub.VideoHosting.API -> MyHub.VideoHosting.Domain | Phase A: delete Domain (ADR-001 §3)
+project-reference | MyHub.VideoHosting.Services -> MyHub.VideoHosting.Domain | Phase A: delete Domain (ADR-001 §3)
+project-reference | MyHub.VideoHosting.Domain -> MyHub.VideoHosting.Contracts | Phase A: delete Domain (ADR-001 §3)
+project-reference | MyHub.VideoHosting.Domain -> MyHub.VideoHosting.DAL | Phase A: delete Domain (ADR-001 §3)
+project-reference | MyHub.VideoHosting.Domain -> MyHub.VideoHosting.DTOs | Phase A: delete Domain (ADR-001 §3)
+# DAL.Config folds into DAL or the API composition root (§3).
+project-reference | MyHub.VideoHosting.API -> MyHub.VideoHosting.DAL.Config | Phase A: fold DAL.Config (ADR-001 §3)
+project-reference | MyHub.VideoHosting.DAL.Config -> MyHub.VideoHosting.DAL | Phase A: fold DAL.Config (ADR-001 §3)
+# Services reach into DAL (§1.3): PageService, SettingsService, processing and IdP services.
+project-reference | MyHub.VideoHosting.Services -> MyHub.VideoHosting.DAL | Phase A: Services behind Contracts repositories (ADR-001 §1.3)
+
+# --- ADR-001 §2.1 rule 1: controllers never depend on AppDbContext ---------------------------------------
+controller-dbcontext | MyHub.VideoHosting.API.Controllers.PlaybackController | Phase A: controllers off AppDbContext (ADR-001 §1.4)
+controller-dbcontext | MyHub.VideoHosting.API.Controllers.ProcessingController | Phase A: controllers off AppDbContext (ADR-001 §1.4)
+controller-dbcontext | MyHub.VideoHosting.API.Controllers.ProfileController | Phase A: controllers off AppDbContext (ADR-001 §1.4)
+
+# --- ADR-001 §5.1: [Authorize(Roles = ...)] only with RoleNames values; prefer Policy = RoleNames.XxxPolicy ---
+authorize-roles | MyHub.VideoHosting.API.Controllers.AboutController | Phase A: authorization policies (ADR-001 §5.1)
+authorize-roles | MyHub.VideoHosting.API.Controllers.AboutPromosController | Phase A: authorization policies (ADR-001 §5.1)
+authorize-roles | MyHub.VideoHosting.API.Controllers.BlobsController | Phase A: authorization policies (ADR-001 §5.1)
+authorize-roles | MyHub.VideoHosting.API.Controllers.FeaturedController | Phase A: authorization policies (ADR-001 §5.1)
+authorize-roles | MyHub.VideoHosting.API.Controllers.FilmsPromoController | Phase A: authorization policies (ADR-001 §5.1)
+authorize-roles | MyHub.VideoHosting.API.Controllers.MerchantController | Phase A: authorization policies (ADR-001 §5.1)
+authorize-roles | MyHub.VideoHosting.API.Controllers.ProcessingController | Phase A: authorization policies (ADR-001 §5.1)
+authorize-roles | MyHub.VideoHosting.API.Controllers.RegulationsController | Phase A: authorization policies (ADR-001 §5.1)
+authorize-roles | MyHub.VideoHosting.API.Controllers.StripeAccountsController | Phase A: authorization policies (ADR-001 §5.1)
+authorize-roles | MyHub.VideoHosting.API.Controllers.StripeProductsController | Phase A: authorization policies (ADR-001 §5.1)
+authorize-roles | MyHub.VideoHosting.API.Controllers.UsersController | Phase A: authorization policies (ADR-001 §5.1)
+
+# --- ADR-001 §5.4: no sync-over-async ----------------------------------------------------------------------
+# Startup seeding blocks on tasks (DALExtensions.cs, §1.7); moves with the DAL.Config fold.
+sync-over-async | MyHub.VideoHosting.DAL.Config.DALExtensions | Phase A: fold DAL.Config, await seeding (ADR-001 §3, §5.4)
+# ProcessRunner reads stdoutTask.Result / stderrTask.Result after WaitForExit (ProcessRunner.cs:93).
+sync-over-async | MyHub.VideoHosting.Infrastructure.ProcessRunner | Phase A: conventions sweep (ADR-001 §5.4)

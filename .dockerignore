@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.idea/
+**/node_modules/
+.git/
+**/*.user
+**/logs/
+**/appsettings.Development.json
+deploy/.env
+*.zip
+nul
+
+# Instance provisioning tooling (manifests, renderer, checks): never part of an image
+provisioning/

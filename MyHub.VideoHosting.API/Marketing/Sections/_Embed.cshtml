@@ -1,0 +1,25 @@
+@model EmbedSection
+@*
+    Sandboxed third-party page. The URL was allowlisted when the draft was saved (EmbedRules). The embedded
+    origin is never ours, so allow-scripts + allow-same-origin only lets the page use ITS OWN origin
+    (module workers, fetch of its own files); it cannot reach this document. No top navigation, no popups,
+    no forms. referrerpolicy keeps our URLs out of the embedded site's logs.
+*@
+<section class="mk-section mk-embed">
+    <div class="mk-wrap">
+        @if (!string.IsNullOrWhiteSpace(Model.Heading))
+        {
+            <h2>@Model.Heading</h2>
+        }
+        <figure>
+            <iframe class="mk-embed-frame" src="@Model.Url" title="@Model.Title"
+                    height="@Math.Clamp(Model.Height, EmbedRules.MinHeight, EmbedRules.MaxHeight)"
+                    loading="lazy" referrerpolicy="no-referrer"
+                    sandbox="allow-scripts allow-same-origin" allow="fullscreen"></iframe>
+            @if (!string.IsNullOrWhiteSpace(Model.Caption))
+            {
+                <figcaption>@Model.Caption</figcaption>
+            }
+        </figure>
+    </div>
+</section>

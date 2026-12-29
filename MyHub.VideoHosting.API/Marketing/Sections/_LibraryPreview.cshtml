@@ -1,0 +1,56 @@
+@using System.Linq
+@using MyHub.VideoHosting.Contracts.Services
+@using MyHub.VideoHosting.Infrastructure.Storage
+@model LibraryPreviewSection
+@inject IFilmService Films
+@inject R2Options R2
+@inject ICtaLinkResolver Links
+@*
+    The newest films of the instance, fetched when the page is rendered: nothing is stored in the document. Only what an
+    anonymous visitor may see is printed (title, poster, Free or Members). The page is cached like any other, so a new film
+    shows up when the cache expires or the page is published again.
+*@
+@{
+    var texts = (PageTexts)ViewData["Texts"]!;
+    var count = Math.Clamp(Model.Count, LibraryPreviewSection.MinCount, LibraryPreviewSection.MaxCount);
+    var result = await Films.GetFilmsPaginatedResult(string.Empty, 1, count);
+    var films = (result?.Films ?? new List<MyHub.VideoHosting.DTOs.Films.FilmTileDto>()).Take(count).ToList();
+    var library = Links.Link("/library")!.Href;
+    string? Poster(string? name) => string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(R2.PublicBaseUrl) ? null : $"{R2.PublicBaseUrl.TrimEnd('/')}/thumbnails/{name}";
+}
+<section class="mk-section mk-library">
+    <div class="mk-wrap">
+        <div class="mk-library-panel">
+            @if (!string.IsNullOrWhiteSpace(Model.Heading))
+            {
+                <h2 class="mk-library-head">@Model.Heading</h2>
+            }
+            @if (films.Count == 0)
+            {
+                <p class="mk-muted mk-library-empty">@texts.LibraryEmpty</p>
+            }
+            else
+            {
+                <ul class="mk-library-grid">
+                    @foreach (var film in films)
+                    {
+                        <li>
+                            <a class="mk-ui mk-library-tile" href="@library">
+                                @if (Poster(film.ThumbnailName) is { } poster)
+                                {
+                                    <img src="@poster" alt="" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <span class="mk-library-poster" aria-hidden="true"></span>
+                                }
+                                <span class="mk-library-title">@film.Name</span>
+                                <span class="mk-library-badge @(film.IsPublic ? "mk-is-free" : "mk-is-members")">@(film.IsPublic ? texts.Free : texts.Members)</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</section>

@@ -1,0 +1,20 @@
+@model ColumnsSection
+@{
+    string Lower(string name) => char.ToLowerInvariant(name[0]) + name[1..];
+    var css = $"mk-section mk-columns mk-gap-{Lower(Model.Gap.ToString())} mk-valign-{Lower(Model.VerticalAlign.ToString())} mk-mobile-{(Model.Mobile == ColumnsMobile.StackReversed ? "reversed" : "stack")}";
+}
+<section class="@css">
+    <div class="mk-wrap">
+        <div class="mk-columns-grid" style="--mk-cols: @PageHtml.ColumnsTemplate(Model.Ratio)">
+            @foreach (var column in Model.Columns)
+            {
+                <div class="mk-col">
+                    @foreach (var block in column.Blocks)
+                    {
+                        @await Html.PartialAsync("~/Marketing/Sections/_SectionHost.cshtml", block)
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</section>

@@ -1,0 +1,26 @@
+@model FooterSection
+<section class="mk-section mk-footer-section">
+    <div class="mk-wrap">
+        <div class="mk-footer-cols">
+            @foreach (var col in Model.Columns)
+            {
+                <div class="mk-footer-col">
+                    @if (!string.IsNullOrWhiteSpace(col.Title))
+                    {
+                        <h4>@col.Title</h4>
+                    }
+                    <ul>
+                        @foreach (var link in col.Links)
+                        {
+                            <li><a href="@(LinkRules.IsUnsafe(link.Url) ? "#" : link.Url)">@link.Label</a></li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Model.Copyright))
+        {
+            <p class="mk-footer-copy">@Model.Copyright</p>
+        }
+    </div>
+</section>

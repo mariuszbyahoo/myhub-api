@@ -1,0 +1,23 @@
+@model Cta
+@inject ICtaLinkResolver CtaLinks
+@*
+    L2: the CtaLinkResolver turns the mode into a concrete link — Register -> IAccountLinkBuilder.Register()
+    (absolute; SPA /account/register), Subscribe -> {CLIENT_HOST}/subscribe (absolute; degrades to Register when PaymentMode=None),
+    BookCall/ExternalUrl -> Target (external, new tab), ScrollToSection -> #anchor. Subscribe/Register are
+    absolute because the SSR page is served from the API host (a relative /subscribe would 404). href is
+    Razor-encoded, so it is XSS-safe.
+*@
+@{
+    var link = CtaLinks.Resolve(Model);
+}
+@if (!string.IsNullOrWhiteSpace(Model.Label))
+{
+    if (link.IsExternal)
+    {
+        <a class="mk-btn" href="@link.Href" target="_blank" rel="noopener noreferrer">@Model.Label</a>
+    }
+    else
+    {
+        <a class="mk-btn" href="@link.Href">@Model.Label</a>
+    }
+}

@@ -1,0 +1,9 @@
+{
+  "seedVersion": 1,
+  "branding": {
+    "siteName": "Example Channel",
+    "themePreset": "MyHub",
+    "tokenOverrides": {},
+    "layout": { "nav": "Topbar" }
+  }
+}
