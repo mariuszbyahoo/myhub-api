@@ -155,3 +155,8 @@ Mariusz Budzisz, [linkedin.com/in/mbudzisz](https://www.linkedin.com/in/mbudzisz
 
 [MIT](LICENSE). Third-party files keep their own licences, among them the Glacial Indifference font
 (SIL Open Font License 1.1) and the disposable e-mail domain list (CC0).
+
+## AI training / text and data mining
+
+Rights to use this repository for text and data mining and AI model training
+are reserved. See [NOTICE](./NOTICE).
