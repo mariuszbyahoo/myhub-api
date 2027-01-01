@@ -29,7 +29,7 @@ namespace MyHub.VideoHosting.DAL.Config
     {
         /// <summary>
         /// Config switch for the MyHub marketing pages seeded at boot (the "showcase" home page and the
-        /// "about" engine page, both MyHub sales copy). Default ON, so an instance that does not set it
+        /// "about" engine page, both about the MyHub software). Default ON, so an instance that does not set it
         /// (MyHub dev/prod) behaves exactly as before. A co-hosted instance with its own brand sets
         /// <c>Seed__MarketingPages=false</c> and boots with no marketing pages at all.
         /// </summary>
@@ -181,9 +181,8 @@ namespace MyHub.VideoHosting.DAL.Config
                 // Section Engine (L1): seed ONE published home page ("showcase") for the MyHub showcase
                 // instance. Idempotent — keyed on the unique slug, so a redeploy never duplicates it and
                 // never clobbers later edits. Per the resolved L1 deviations this is a NEW page at its own
-                // slug (NOT root, NOT /about); the /about -> engine cutover is deferred to L3. The CTA is
-                // Mode=BookCall -> a placeholder Calendly URL (renders as an external link until Calendly
-                // ships), matching "one engine, both audiences" (showcase = BookCall).
+                // slug (NOT root, NOT /about); the /about -> engine cutover is deferred to L3. The CTA
+                // is an external link to the public code.
                 var seedMarketingPages = IsMarketingSeedEnabled(app.Configuration);
                 if (seedMarketingPages && !db.Pages.Any(p => p.Slug == "showcase"))
                 {
@@ -192,21 +191,22 @@ namespace MyHub.VideoHosting.DAL.Config
                         new HeroSection
                         {
                             Heading = "Your videos. Your audience. Your revenue.",
-                            Subheading = "MyHub is the creator-owned video platform: host, gate, and sell your films on your own branded site — subscriptions and one-off purchases, no middleman taking a cut of your audience.",
-                            Cta = new Cta { Label = "Book a call", Mode = CtaMode.BookCall, Target = ShowcaseContentSeed.BookingUrlPlaceholder }
+                            Subheading = "MyHub is a free, open-source video platform: host, gate, and sell your films on your own branded site — subscriptions and one-off purchases, on your own server and your own Stripe account.",
+                            Cta = new Cta { Label = "Get the code", Mode = CtaMode.ExternalUrl, Target = ProjectLinks.ApiRepository }
                         },
                         new RichTextSection
                         {
                             Heading = "Built for creators who want to own the relationship",
                             Body =
-                                "Big platforms rent you an audience and keep the data, the payment relationship, and most of the money. MyHub flips that: your own domain, your own branding, your own subscribers — and payouts straight to your account.\n\n" +
-                                "Upload once and MyHub handles adaptive streaming, secure token-gated playback, thumbnails, and even VR. Decide per film what's free, what's included in a subscription, and what's a paid unlock. No ads, no algorithm deciding who sees your work."
+                                "Big platforms rent you an audience and keep the data and the payment relationship. MyHub flips that: your own domain, your own branding, your own subscribers — and payouts straight to your account.\n\n" +
+                                "Upload once and MyHub handles adaptive streaming, secure token-gated playback, thumbnails, and even VR. Decide per film what's free, what's included in a subscription, and what's a paid unlock. No ads, no algorithm deciding who sees your work.\n\n" +
+                                "MyHub is published under the MIT licence: [API repository](" + ProjectLinks.ApiRepository + "), [web client repository](" + ProjectLinks.ClientRepository + "). Built by [Mariusz Budzisz](" + ProjectLinks.Author + ")."
                         },
                         new CtaBannerSection
                         {
-                            Heading = "See it running on your own catalogue",
-                            Subheading = "A short call is the fastest way to see whether MyHub fits how you sell. Bring a film — we'll show you the whole flow.",
-                            Cta = new Cta { Label = "Book a call", Mode = CtaMode.BookCall, Target = ShowcaseContentSeed.BookingUrlPlaceholder }
+                            Heading = "Want one for your own audience?",
+                            Subheading = "Your domain, your Stripe, your server. Free and open source.",
+                            Cta = new Cta { Label = "Get the code", Mode = CtaMode.ExternalUrl, Target = ProjectLinks.ApiRepository }
                         }
                     };
 
@@ -215,8 +215,8 @@ namespace MyHub.VideoHosting.DAL.Config
                     {
                         Slug = "showcase",
                         IsHome = true,
-                        Title = "MyHub — the creator-owned video platform",
-                        MetaDescription = "Host, gate, and sell your videos on your own branded site. Subscriptions and one-off purchases, payouts straight to you — no middleman.",
+                        Title = "MyHub — free, open-source video platform",
+                        MetaDescription = "Host, gate, and sell your videos on your own branded site. Subscriptions and one-off purchases, on your own Stripe account. Free and open source.",
                         DraftDoc = showcaseSections,
                         PublishedDoc = showcaseSections,
                         UpdatedAt = now,
@@ -235,8 +235,7 @@ namespace MyHub.VideoHosting.DAL.Config
                 // One-time content seed of the /showcase marketing copy — via the existing SaveDraft+Publish
                 // path (IPageService), guarded by a settings flag so it applies EXACTLY ONCE and never
                 // clobbers later editor edits. Skipped under Testing (integration tests keep the original
-                // seeded copy). Reuses the live BookCall CTA (mode+target — read, never invented) + the
-                // VideoShowcase film ids, and points the Hero background at the hosted hero image. Wrapped so
+                // seeded copy). Reuses the VideoShowcase film ids, and points the Hero background at the hosted hero image. Wrapped so
                 // a content-seed failure is NON-FATAL (never crashes boot).
                 if (!app.Environment.IsEnvironment("Testing"))
                 {
@@ -250,13 +249,12 @@ namespace MyHub.VideoHosting.DAL.Config
                             var current = pageService.GetPublishedBySlug("showcase").GetAwaiter().GetResult();
                             if (current != null)
                             {
-                                var bookCall = FindBookCall(current.Sections);
                                 var filmIds = current.Sections.OfType<VideoShowcaseSection>()
                                     .Select(v => v.FilmIds).FirstOrDefault() ?? new List<Guid>();
                                 var clientBase = (app.Configuration["ClientUrl"] ?? string.Empty)
                                     .Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                                     .FirstOrDefault()?.TrimEnd('/') ?? string.Empty;
-                                var doc = ShowcaseContentSeed.BuildSections(bookCall, filmIds, $"{clientBase}/hero-myhub-bg.png");
+                                var doc = ShowcaseContentSeed.BuildSections(filmIds, $"{clientBase}/hero-myhub-bg.png");
 
                                 pageService.SaveDraft("showcase", doc).GetAwaiter().GetResult();
                                 pageService.Publish("showcase").GetAwaiter().GetResult();
@@ -272,7 +270,7 @@ namespace MyHub.VideoHosting.DAL.Config
                     }
 
                     // L3f: migrate the SPA About page INTO the engine as its own page (slug "about") — same
-                    // one-time guarded pattern (AboutSeededV1). Faithful reproduction (carousel + sales copy);
+                    // one-time guarded pattern (AboutSeededV1). Content: AboutContentSeed;
                     // NON-destructive (AboutComponent stays; only the /about URL moves once routing flips).
                     // Independent of the showcase seed above. Non-fatal on error.
                     try
@@ -375,24 +373,6 @@ namespace MyHub.VideoHosting.DAL.Config
             // Fall back to the FIRST candidate when neither exists, so the seeder's "nothing to seed" log
             // line names the path an operator would expect to fix.
             return candidates.FirstOrDefault(Directory.Exists) ?? candidates[0];
-        }
-
-        // Reuse the EXACT live "Book a call" CTA (mode + target) already configured on the page — search
-        // every section's CTA; never invent a URL. Fallback = the blank for the owner to fill in.
-        private static Cta FindBookCall(IReadOnlyList<Section> sections)
-        {
-            foreach (var s in sections)
-            {
-                Cta? c = s switch
-                {
-                    HeroSection h => h.Cta,
-                    CtaBannerSection b => b.Cta,
-                    PricingSection p => p.Tiers.Select(t => t.Cta).FirstOrDefault(x => x != null && x.Mode == CtaMode.BookCall && !string.IsNullOrWhiteSpace(x.Target)),
-                    _ => null,
-                };
-                if (c != null && c.Mode == CtaMode.BookCall && !string.IsNullOrWhiteSpace(c.Target)) return c;
-            }
-            return new Cta { Label = "Book a call", Mode = CtaMode.BookCall, Target = ShowcaseContentSeed.BookingUrlPlaceholder };
         }
     }
 }

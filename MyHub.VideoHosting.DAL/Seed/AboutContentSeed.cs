@@ -6,28 +6,25 @@ namespace MyHub.VideoHosting.DAL.Seed
 {
     /// <summary>
     /// The "about" page of a NEW instance, built from page-engine blocks: an intro beside a live preview of the library,
-    /// three linked cards, the promo films, and a closing banner. Generic copy with blanks for the owner: no names, no
-    /// e-mail addresses, no real links. Pure and deterministic so it is unit-tested; the startup seed applies it once via
+    /// three linked cards, the promo films, and a closing banner. It describes the software and links to its public code; it
+    /// has no names, e-mail addresses or offers. Pure and deterministic so it is unit-tested; the startup seed applies it once via
     /// IPageService.CreatePage + SaveDraft + Publish.
     ///
     /// <para><b>Versions.</b> <see cref="Version"/> is written to the instance settings (AboutSeedVersion) when the page is
     /// seeded. The seed runs only while AboutSeededV1 is false, i.e. on an instance that has never had an about page seeded:
     /// a page seeded by an older version (or edited by its owner) is never touched, whatever <see cref="Version"/> is.
-    /// Version 1 was the product-marketing page (no number was stored); 2 is this one.</para>
+    /// Version 1 was the product-marketing page (no number was stored); 2 had a booking card and a sales banner; 3 is this
+    /// one.</para>
     /// </summary>
     public static class AboutContentSeed
     {
-        public const int Version = 2;
+        public const int Version = 3;
 
         public const string Title = "About";
-        public const string MetaDescription = "A live look at this video platform: browse the library, see how its pages are built, and get one of your own.";
+        public const string MetaDescription = "A live look at this video platform: browse the library, see how its pages are built, and get the code.";
 
         /// <summary>Anchor of the video section; the hero's secondary link scrolls to it.</summary>
         public const string TourAnchor = "tour";
-
-        /// <summary>A blank in the style of the legal templates: an http(s) URL, so the page saves, for the owner to replace.</summary>
-        public const string BookingUrlPlaceholder = "https://example.com/[booking-link]";
-        public const string GetStartedUrlPlaceholder = "https://example.com/[your-link]";
 
         public static List<Section> BuildSections(IReadOnlyList<Guid> promoFilmIds)
         {
@@ -77,9 +74,9 @@ namespace MyHub.VideoHosting.DAL.Seed
                         new FeatureItem
                         {
                             Badge = "2",
-                            Title = "Talk to the builder",
-                            Body = "A short call with the person who built this. Bring your channel and your questions.",
-                            Link = new FeatureLink { Url = BookingUrlPlaceholder, Label = "Book a call" },
+                            Title = "Read the code",
+                            Body = "The software behind this site is MyHub: free and open source under the MIT licence.",
+                            Link = new FeatureLink { Url = ProjectLinks.ClientRepository, Label = "Web client repository" },
                         },
                         new FeatureItem
                         {
@@ -101,10 +98,10 @@ namespace MyHub.VideoHosting.DAL.Seed
                 new CtaBannerSection
                 {
                     Heading = "Want one for your own audience?",
-                    Subheading = "Your domain, your payments, your server. One flat price, no cut of your sales.",
+                    Subheading = "Your domain, your Stripe, your server. Free and open source.",
                     Variant = CtaBannerVariant.Card,
                     Layout = CtaBannerLayout.Inline,
-                    Cta = new Cta { Label = "Get your own platform", Mode = CtaMode.ExternalUrl, Target = GetStartedUrlPlaceholder },
+                    Cta = new Cta { Label = "Get the code", Mode = CtaMode.ExternalUrl, Target = ProjectLinks.ApiRepository },
                 },
             };
         }

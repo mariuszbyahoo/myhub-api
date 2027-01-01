@@ -40,12 +40,14 @@ namespace MyHub.VideoHosting.IntegrationTests
             Assert.Contains("mk-richtext", html);
             Assert.Contains("Built for creators who want to own the relationship", html);
 
-            // CtaBanner fragment + the working external CTA (BookCall -> Calendly, new tab).
+            // CtaBanner fragment + the working external CTA (the public repository, new tab).
             Assert.Contains("mk-cta", html);
-            Assert.Contains("See it running on your own catalogue", html);
+            Assert.Contains("Want one for your own audience?", html);
             Assert.Contains("class=\"mk-btn\"", html);
-            Assert.Contains("Book a call", html);
-            Assert.Contains("calendly.com", html);
+            Assert.Contains("Get the code", html);
+            Assert.Contains("href=\"https://github.com/mariuszbyahoo/myhub-api\"", html);
+            Assert.Contains("href=\"https://github.com/mariuszbyahoo/myhub-client\"", html);
+            Assert.DoesNotContain("calendly.com", html);
             Assert.Contains("target=\"_blank\"", html);
         }
 

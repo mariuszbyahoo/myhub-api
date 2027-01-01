@@ -61,7 +61,7 @@
         {
           "badge": "2",
           "title": "Talk to the builder",
-          "body": "30 minutes with the engineer who built this. Bring your channel and your questions.",
+          "body": "30 minutes with the engineer who built this. I install MyHub for a fee; the software itself is free.",
           "link": {
             "url": "https://calendly.com/mariuszbudzisz94/30min",
             "label": "Book a call"
@@ -92,11 +92,11 @@
       "variant": "card",
       "layout": "inline",
       "heading": "Want one for your own audience?",
-      "subheading": "Your domain, your Stripe, your server. One flat price, no cut of your sales.",
+      "subheading": "Your domain, your Stripe, your server. Free and open source.",
       "cta": {
-        "label": "Get your own platform",
+        "label": "Get the code",
         "mode": "ExternalUrl",
-        "target": "https://promo.myhub.com.pl"
+        "target": "https://github.com/mariuszbyahoo/myhub-api"
       }
     }
   ]

@@ -8,7 +8,7 @@ using Xunit;
 
 namespace MyHub.VideoHosting.Tests
 {
-    // The about page of a new instance: the structure of the approved design, generic copy, nothing personal.
+    // The about page of a new instance: the structure of the approved design; it describes the software and sells nothing.
     public class AboutContentSeedTests
     {
         private static readonly List<Guid> FilmIds = new() { Guid.Parse("146f9987-b655-4449-8df6-7bf39ed76f0a") };
@@ -61,10 +61,36 @@ namespace MyHub.VideoHosting.Tests
             Assert.Null(SectionRules.Validate(doc));
             var json = JsonSerializer.Serialize(doc, SectionJson.Options);
             Assert.DoesNotContain("@", json);                                  // no e-mail address
-            foreach (var word in new[] { "linkedin", "calendly", "4242", "myhub", "stripe" })
+            foreach (var word in new[] { "linkedin", "4242" })
                 Assert.DoesNotContain(word, json, StringComparison.OrdinalIgnoreCase);
-            Assert.True(LinkRules.IsHttpUrl(AboutContentSeed.BookingUrlPlaceholder));
-            Assert.True(LinkRules.IsHttpUrl(AboutContentSeed.GetStartedUrlPlaceholder));
+        }
+
+        [Fact]
+        public void The_banner_and_the_code_card_link_to_the_public_repositories()
+        {
+            var banner = Build().OfType<CtaBannerSection>().Single();
+            Assert.Equal("Get the code", banner.Cta.Label);
+            Assert.Equal(CtaMode.ExternalUrl, banner.Cta.Mode);
+            Assert.Equal(ProjectLinks.ApiRepository, banner.Cta.Target);
+            Assert.Contains("Free and open source", banner.Subheading);
+            Assert.Equal(ProjectLinks.ClientRepository, Build().OfType<FeatureGridSection>().Single().Items[1].Link!.Url);
+        }
+
+        [Fact]
+        public void The_page_has_no_price_offer_or_booking_link()
+        {
+            var json = JsonSerializer.Serialize(Build(), SectionJson.Options);
+            foreach (var word in new[] { "$", "flat price", "book a call", "calendly", "example.com" })
+                Assert.DoesNotContain(word, json, StringComparison.OrdinalIgnoreCase);
+        }
+
+        [Fact]
+        public void Without_promo_films_the_page_still_has_every_section_and_can_be_saved()
+        {
+            var doc = AboutContentSeed.BuildSections(new List<Guid>());
+            Assert.Equal(Build().Select(s => s.GetType()), doc.Select(s => s.GetType()));
+            Assert.Empty(doc.OfType<VideoShowcaseSection>().Single().FilmIds);
+            Assert.Null(SectionRules.Validate(doc));
         }
 
         [Fact]
@@ -76,9 +102,9 @@ namespace MyHub.VideoHosting.Tests
         }
 
         [Fact]
-        public void The_version_is_two_and_the_old_page_had_none()
+        public void The_version_is_three_and_the_old_page_had_none()
         {
-            Assert.Equal(2, AboutContentSeed.Version);
+            Assert.Equal(3, AboutContentSeed.Version);
             Assert.Equal(0, new MyHub.VideoHosting.DTOs.Settings.MyHubSettingsModel().AboutSeedVersion);
         }
 

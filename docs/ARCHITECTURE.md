@@ -42,7 +42,7 @@ this one with its own remote, its own branches (`main` = prod, `dev`) and its ow
 commits never build or ship the SPA, and vice versa. `docs/` belongs to *this* repo.
 
 Also here, deployed separately by `wrangler`, not by any pipeline in `.github/`:
-`workers/media-delivery` (the R2 gatekeeper, §2b) and `workers/ref-redirect`.
+`workers/media-delivery` (the R2 gatekeeper, §2b).
 
 ---
 

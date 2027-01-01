@@ -32,13 +32,13 @@
    },
    {
     "icon": null,
-    "title": "Flat price, locked for life",
-    "body": "$149/mo for founding clients, $199 after — forever. No per-subscriber fee, no revenue cut. Your bill doesn't grow when you do."
+    "title": "[Your third reason], in short",
+    "body": "[price]/mo for [your first plan], [price] after — placeholder. No first thing, no second thing. This sentence doesn't say anything."
    },
    {
     "icon": null,
     "title": "Bandwidth is free",
-    "body": "Built on Cloudflare R2, where streaming egress costs $0. The tens of terabytes your members stream would be thousands a month on other stacks — here it's part of ~$100/mo hosting."
+    "body": "Built on Cloudflare R2, where streaming egress costs $0. The tens of terabytes your members stream would be thousands a month on other stacks — here it's part of [your hosting]."
    },
    {
     "icon": null,
@@ -59,21 +59,21 @@
  },
  {
   "type": "richText",
-  "heading": "The math that matters",
-  "body": "Uscreen charges $149/mo plus $1.99 per subscriber. At 3,000 members that's about $6,000 every month. Patreon takes 10% of everything; Vimeo OTT takes $1 per subscriber. Their bill scales with your success. MyHub is $199 flat, forever, plus your own hosting — which runs around $100/mo because bandwidth is free on this stack. Call it roughly $300 all-in at 3,000 subscribers, against their $6,000. The difference stays in your account, not theirs."
+  "heading": "[A heading for the text]",
+  "body": "A long paragraph of placeholder text, with the characters a stored page can hold: an amount such as [price]/mo, a number like 3,000, and a share of 10% of something; then a semicolon and a second half. This sentence doesn't say anything. This one has a dash — and an ending after it that runs a little longer than the rest. Call it roughly the length of the original paragraph, against which the reader is tested. The last sentence stays short, not long."
  },
  {
   "type": "pricing",
-  "heading": "One flat price. Locked for life.",
+  "heading": "[A heading for the plans]",
   "tiers": [
    {
-    "name": "Founding",
-    "price": "$149",
+    "name": "[Your plan]",
+    "price": "[price]",
     "period": "mo",
     "features": [
-     "For the first three clients",
-     "Lifetime-locked — this price never rises for you",
-     "No per-subscriber fee, no revenue cut, ever"
+     "[What members get]",
+     "[What members get] — a longer line with a dash",
+     "[What members get], a second line"
     ],
     "cta": {
      "label": "Book a call",
@@ -83,12 +83,12 @@
     }
    },
    {
-    "name": "Standard",
-    "price": "$199",
+    "name": "[Your second plan]",
+    "price": "[price]",
     "period": "mo",
     "features": [
-     "Flat and lifetime-locked",
-     "No per-subscriber fee, no revenue cut, ever"
+     "[What members get]",
+     "[What members get], a second line"
     ],
     "cta": {
      "label": "Book a call",
@@ -102,7 +102,7 @@
  {
   "type": "richText",
   "heading": null,
-  "body": "Hosting billed separately at cost — roughly $60–120/mo depending on your library size and viewing hours. That's the whole price list."
+  "body": "A footnote under the plans — roughly [low]–[high]/mo depending on [what it depends on]. That's the whole footnote, with an apostrophe."
  },
  {
   "type": "faq",
@@ -118,7 +118,7 @@
    },
    {
     "question": "What does hosting actually cost?",
-    "answer": "Roughly $60–120/mo depending on your library size and how much your members watch, billed at cost and separate from the flat fee. Bandwidth — usually the expensive part — is free on this stack, which is why it stays low even at thousands of subscribers."
+    "answer": "Roughly [low]–[high]/mo depending on [what it depends on], as a placeholder answer of the same length as the original one. A second sentence — with a part between dashes — closes the answer, so the text is as long as a real one on a stored page."
    },
    {
     "question": "Do you offer native mobile and TV apps?",
@@ -133,7 +133,7 @@
  {
   "type": "ctaBanner",
   "heading": "See it running on your own catalogue",
-  "subheading": "A short call is the fastest way to see whether MyHub fits how you sell.",
+  "subheading": "A placeholder line under the heading of the closing banner.",
   "cta": {
    "label": "Book a call",
    "mode": "BookCall",

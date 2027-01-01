@@ -343,8 +343,7 @@ namespace MyHub.VideoHosting.Tests
         [Fact]
         public void The_current_seeds_pass_the_rules()
         {
-            var showcase = ShowcaseContentSeed.BuildSections(
-                new Cta { Label = "Book", Mode = CtaMode.BookCall, Target = ShowcaseContentSeed.BookingUrlPlaceholder }, new List<Guid>(), "/hero.png");
+            var showcase = ShowcaseContentSeed.BuildSections(new List<Guid>(), "/hero.png");
             Assert.Null(SectionRules.Validate(showcase));
         }
     }

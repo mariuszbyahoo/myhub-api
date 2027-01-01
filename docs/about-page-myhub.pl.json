@@ -61,7 +61,7 @@
         {
           "badge": "2",
           "title": "Porozmawiaj z twórcą",
-          "body": "30 minut z inżynierem, który to zbudował. Przyjdź ze swoim kanałem i pytaniami.",
+          "body": "30 minut z inżynierem, który to zbudował. Instaluję MyHub odpłatnie; samo oprogramowanie jest darmowe.",
           "link": {
             "url": "https://calendly.com/mariuszbudzisz94/30min",
             "label": "Umów rozmowę"
@@ -91,12 +91,12 @@
       "type": "ctaBanner",
       "variant": "card",
       "layout": "inline",
-      "heading": "Chcesz taką dla własnej publiczności?",
-      "subheading": "Twoja domena, Twój Stripe, Twój serwer. Jedna stała cena, bez prowizji od sprzedaży.",
+      "heading": "Chcesz taką dla swojej publiczności?",
+      "subheading": "Twoja domena, Twój Stripe, Twój serwer. Darmowe i open source.",
       "cta": {
-        "label": "Zdobądź własną platformę",
+        "label": "Pobierz kod",
         "mode": "ExternalUrl",
-        "target": "https://promo.myhub.com.pl"
+        "target": "https://github.com/mariuszbyahoo/myhub-api"
       }
     }
   ]
