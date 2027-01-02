@@ -96,12 +96,12 @@
  {
   "type": "richText",
   "heading": "Pricing",
-  "body": "$149/month — platform license\n\nYour infrastructure costs — typically $10–40/month depending on video volume (VPS + storage + CDN)\n\nNo transaction fees from us. No revenue share. No contact limits. No product limits.\n\nEarly Adopter Guarantee: The price you start at is the price you keep. Forever. As the platform grows and new features ship, your rate stays locked. Kajabi raised prices 25% in January 2026 without warning. We won't do that to you.\n\n5-Year Plan: Pay 5 years upfront ($8,940) and get free setup + lifetime updates via automatic deployments. You never pay for configuration again."
+  "body": "[price]/month — [your plan]\n\nA second paragraph with a range — typically [low]–[high]/month depending on [what it depends on] (one + two + three)\n\nA line of short sentences. No first thing. No second thing. No third thing.\n\nA longer paragraph: this text stands where an older page described its offer. It keeps the length, the line breaks and the punctuation of the stored original. It isn't shown to anyone, and it only tests that an old document is read and written back unchanged.\n\n[Your second plan]: a closing paragraph with a number in brackets ([price]) and a plus sign + an ending. It is here so that the last paragraph has a realistic length."
  },
  {
   "type": "richText",
   "heading": "Why Now",
-  "body": "MyHub is early. That's the point.\n\nCreators who join now get founder pricing, direct access to the roadmap, and the ability to influence what gets built next. The platform will grow. Your price won't."
+  "body": "A short first paragraph. That's the point.\n\nA second paragraph of placeholder text, with a list of three things in it: the first one, the second one, and the third one that is a little longer. Two short sentences. That's the end."
  },
  {
   "type": "featureGrid",
@@ -137,7 +137,7 @@
  {
   "type": "ctaBanner",
   "heading": "Get Started",
-  "subheading": "Contact me to set up your platform.",
+  "subheading": "A placeholder line under the heading.",
   "cta": {
    "label": "Email me",
    "mode": "ExternalUrl",

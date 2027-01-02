@@ -126,7 +126,7 @@ payments need Stripe keys, and registration e-mails need an SMTP server. More lo
 
 | Suite | Tests | Line coverage |
 | --- | --- | --- |
-| Unit | 2,969 passed | 70.8 % |
+| Unit | 2,975 passed | 70.8 % |
 | Integration (needs Docker) | 526 passed | |
 | Both merged | | 88.6 % (10,284 of 11,613 lines) |
 
@@ -150,6 +150,8 @@ The client's numbers are in its own repository.
 ## Author
 
 Mariusz Budzisz, [linkedin.com/in/mbudzisz](https://www.linkedin.com/in/mbudzisz)
+
+Project site: [promo.myhub.com.pl](https://promo.myhub.com.pl). Paid installation is available; the software itself is free.
 
 ## License
 

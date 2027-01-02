@@ -6,7 +6,7 @@ Date: 2026-08-06. Status: design decided, ticket shapes blocked on KAN-57 (verif
 
 Cloudflare Web Analytics would be cheaper on every operational axis: free, no container, no database, no subdomain, and every instance is already on Cloudflare. It loses on the only axis that matters here.
 
-MyHub is sold on independence and data ownership. "Your audience data lives on your box and nobody else sees it" is a differentiator against Uscreen and Vimeo OTT.
+MyHub is built around independence and data ownership. "Your audience data lives on your box and nobody else sees it" is a differentiator against Uscreen and Vimeo OTT.
 
 That reason imposes a constraint the original brief did not state:
 
